@@ -47,6 +47,54 @@ const Donation = {
         return data;
     },
 
+    // Katalog: hanya barang tersedia, bisa cari kata kunci dan filter kategori
+    async findCatalog({ q, kategori_id, limit }) {
+        let query = supabase
+            .from('donasi_barang')
+            .select(columns, { count: 'exact' })
+            .eq('status_donasi', 'tersedia');
+
+        if (kategori_id) {
+            query = query.eq('id_kategori', kategori_id);
+        }
+
+        if (q) {
+            query = query.or(`nama_barang.ilike.%${q}%,deskripsi_barang.ilike.%${q}%`);
+        }
+
+        const { data, error, count } = await query
+            .order('tanggal_dibuat', { ascending: false })
+            .limit(limit);
+
+        if (error) throw error;
+
+        return { rows: data, total: count };
+    },
+
+    async countAvailable() {
+        const { count, error } = await supabase
+            .from('donasi_barang')
+            .select('id', { count: 'exact', head: true })
+            .eq('status_donasi', 'tersedia');
+
+        if (error) throw error;
+
+        return count;
+    },
+
+    async findLatest(limit) {
+        const { data, error } = await supabase
+            .from('donasi_barang')
+            .select(columns)
+            .eq('status_donasi', 'tersedia')
+            .order('tanggal_dibuat', { ascending: false })
+            .limit(limit);
+
+        if (error) throw error;
+
+        return data;
+    },
+
     async findByDonor(id_donatur) {
         const { data, error } = await supabase
             .from('donasi_barang')
