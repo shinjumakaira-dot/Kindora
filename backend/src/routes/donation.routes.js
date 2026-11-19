@@ -1,8 +1,11 @@
 const express = require('express');
 const { query, validationResult } = require('express-validator');
 const { param } = require('express-validator');
+const { body } = require('express-validator');
+const multer = require('multer');
 
 const donationController = require('../controllers/donation.controller');
+const authenticate = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
@@ -21,6 +24,38 @@ const validateRequest = (req, res, next) => {
     }
 
     next();
+};
+
+// Upload gambar: hanya file gambar, maksimal 5 MB, disimpan di memori
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith('image/')) {
+            return cb(null, true);
+        }
+
+        cb(new Error('File harus berupa gambar.'));
+    }
+});
+
+// Membungkus upload multer supaya error dikembalikan sebagai JSON 422
+const uploadGambar = (req, res, next) => {
+    upload.single('gambar')(req, res, (error) => {
+        if (!error) {
+            return next();
+        }
+
+        const message = error.code === 'LIMIT_FILE_SIZE'
+            ? 'Ukuran gambar maksimal 5 MB.'
+            : error.message;
+
+        return res.status(422).json({
+            success: false,
+            message: 'Validasi gagal.',
+            errors: [{ field: 'gambar', message }]
+        });
+    });
 };
 
 // GET /api/donasi?q=&kategori_id=&limit=
@@ -46,6 +81,46 @@ router.get(
     ],
     validateRequest,
     donationController.getCatalog
+);
+
+// GET /api/donasi/saya
+router.get('/saya', authenticate, donationController.getMyDonations);
+
+// POST /api/donasi
+router.post(
+    '/',
+    authenticate,
+    uploadGambar,
+    [
+        body('nama_barang')
+            .trim()
+            .notEmpty()
+            .withMessage('Nama barang wajib diisi.')
+            .isLength({ max: 200 })
+            .withMessage('Nama barang maksimal 200 karakter.'),
+
+        body('id_kategori')
+            .isInt()
+            .withMessage('id_kategori harus berupa angka.')
+            .toInt(),
+
+        body('kondisi_barang')
+            .isIn(['baru', 'baik', 'layak_pakai'])
+            .withMessage('kondisi_barang harus baru, baik, atau layak_pakai.'),
+
+        body('lokasi_barang')
+            .trim()
+            .notEmpty()
+            .withMessage('Lokasi barang wajib diisi.'),
+
+        body('deskripsi_barang')
+            .optional()
+            .trim()
+            .isLength({ max: 1000 })
+            .withMessage('Deskripsi maksimal 1000 karakter.')
+    ],
+    validateRequest,
+    donationController.createDonation
 );
 
 // GET /api/donasi/:id

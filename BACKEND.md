@@ -52,6 +52,8 @@ Wajib login, kirim header Authorization: Bearer <token>:
 - GET /api/user - profil user yang login
 - PUT /api/user - ubah nama atau email
 - PUT /api/user/password - ganti password, body: password_lama, password_baru
+- GET /api/donasi/saya - daftar donasi milik sendiri
+- POST /api/donasi - tambah donasi, multipart/form-data, field gambar opsional (maks 5 MB), body: nama_barang, id_kategori (angka), kondisi_barang (baru, baik, layak_pakai), lokasi_barang, deskripsi_barang opsional
 
 ## Seeder
 
