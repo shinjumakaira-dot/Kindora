@@ -1,5 +1,6 @@
 const Donation = require('../models/donation.model');
 const Category = require('../models/category.model');
+const User = require('../models/user.model');
 
 // Menempelkan nama kategori ke tiap barang dari daftar kategori
 const withCategoryName = (donations, categories) => {
@@ -39,6 +40,41 @@ exports.getCatalog = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil katalog donasi.'
+        });
+    }
+};
+
+// GET /api/donasi/:id
+exports.getDetail = async (req, res) => {
+    try {
+        const donation = await Donation.findById(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({
+                success: false,
+                message: 'Barang tidak ditemukan.'
+            });
+        }
+
+        const categories = await Category.findAll();
+        const owner = await User.findById(donation.id_donatur);
+        const [detail] = withCategoryName([donation], categories);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Detail barang berhasil diambil.',
+            data: {
+                ...detail,
+                pemilik: owner
+                    ? { id: owner.id, nama_lengkap: owner.nama_lengkap, email: owner.email }
+                    : null
+            }
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Gagal mengambil detail barang.'
         });
     }
 };

@@ -1,5 +1,6 @@
 const express = require('express');
 const { query, validationResult } = require('express-validator');
+const { param } = require('express-validator');
 
 const donationController = require('../controllers/donation.controller');
 
@@ -45,6 +46,19 @@ router.get(
     ],
     validateRequest,
     donationController.getCatalog
+);
+
+// GET /api/donasi/:id
+router.get(
+    '/:id',
+    [
+        param('id')
+            .isInt()
+            .withMessage('id harus berupa angka.')
+            .toInt()
+    ],
+    validateRequest,
+    donationController.getDetail
 );
 
 module.exports = router;

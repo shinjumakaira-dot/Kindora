@@ -45,6 +45,7 @@ Publik:
 - GET /api/beranda - ringkasan beranda: total donasi tersedia, total kategori, daftar kategori, 6 donasi terbaru
 - GET /api/kategori - daftar kategori
 - GET /api/donasi - katalog donasi tersedia, query: q (kata kunci, maks 100 karakter), kategori_id (angka), limit (1-100, default 20), urut tanggal terbaru, balasan: data dan total
+- GET /api/donasi/:id - detail barang, semua status, balasan: data barang, nama_kategori, pemilik (id, nama_lengkap, email)
 
 Wajib login, kirim header Authorization: Bearer <token>:
 - POST /api/auth/logout - logout, token masuk daftar blokir
