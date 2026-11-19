@@ -118,6 +118,32 @@ const Donation = {
         if (error) throw error;
 
         return data;
+    },
+
+    async update(id, data) {
+        const { data: donation, error } = await supabase
+            .from('donasi_barang')
+            .update(data)
+            .eq('id', id)
+            .select(columns)
+            .single();
+
+        if (error) throw error;
+
+        return donation;
+    },
+
+    async remove(id) {
+        const { data, error } = await supabase
+            .from('donasi_barang')
+            .delete()
+            .eq('id', id)
+            .select('id')
+            .single();
+
+        if (error) throw error;
+
+        return data;
     }
 };
 

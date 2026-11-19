@@ -1,4 +1,5 @@
 const Donation = require('../models/donation.model');
+const DonationRequest = require('../models/donation-request.model');
 const Category = require('../models/category.model');
 const User = require('../models/user.model');
 const supabase = require('../config/supabase');
@@ -149,6 +150,163 @@ exports.getMyDonations = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil daftar donasi saya.'
+        });
+    }
+};
+
+// GET /api/donasi/saya/:id
+exports.getMyDonationDetail = async (req, res) => {
+    try {
+        const donation = await Donation.findById(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({
+                success: false,
+                message: 'Barang tidak ditemukan.'
+            });
+        }
+
+        if (donation.id_donatur !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Barang ini bukan milik Anda.'
+            });
+        }
+
+        const categories = await Category.findAll();
+        const [detail] = withCategoryName([donation], categories);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Detail donasi saya berhasil diambil.',
+            data: detail
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Gagal mengambil detail donasi saya.'
+        });
+    }
+};
+
+// PUT /api/donasi/:id
+exports.updateDonation = async (req, res) => {
+    try {
+        const donation = await Donation.findById(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({
+                success: false,
+                message: 'Barang tidak ditemukan.'
+            });
+        }
+
+        if (donation.id_donatur !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Barang ini bukan milik Anda.'
+            });
+        }
+
+        if (donation.status_donasi !== 'tersedia') {
+            return res.status(409).json({
+                success: false,
+                message: 'Barang hanya bisa diubah saat status masih tersedia.'
+            });
+        }
+
+        if (req.body.id_kategori) {
+            const category = await Category.findById(req.body.id_kategori);
+
+            if (!category) {
+                return res.status(422).json({
+                    success: false,
+                    message: 'Validasi gagal.',
+                    errors: [{ field: 'id_kategori', message: 'Kategori tidak ditemukan.' }]
+                });
+            }
+        }
+
+        const updates = {};
+
+        if (req.body.nama_barang !== undefined) updates.nama_barang = req.body.nama_barang;
+        if (req.body.deskripsi_barang !== undefined) updates.deskripsi_barang = req.body.deskripsi_barang;
+        if (req.body.kondisi_barang !== undefined) updates.kondisi_barang = req.body.kondisi_barang;
+        if (req.body.id_kategori !== undefined) updates.id_kategori = req.body.id_kategori;
+        if (req.body.lokasi_barang !== undefined) updates.lokasi_barang = req.body.lokasi_barang;
+        if (req.file) updates.gambar_barang = await uploadGambar(req.file);
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(422).json({
+                success: false,
+                message: 'Validasi gagal.',
+                errors: [{ field: 'body', message: 'Tidak ada data yang diubah.' }]
+            });
+        }
+
+        const updated = await Donation.update(req.params.id, updates);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Donasi berhasil diubah.',
+            data: updated
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Gagal mengubah donasi.'
+        });
+    }
+};
+
+// DELETE /api/donasi/:id
+exports.deleteDonation = async (req, res) => {
+    try {
+        const donation = await Donation.findById(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({
+                success: false,
+                message: 'Barang tidak ditemukan.'
+            });
+        }
+
+        if (donation.id_donatur !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Barang ini bukan milik Anda.'
+            });
+        }
+
+        if (donation.status_donasi !== 'tersedia') {
+            return res.status(409).json({
+                success: false,
+                message: 'Barang hanya bisa dihapus saat status masih tersedia.'
+            });
+        }
+
+        const requests = await DonationRequest.findByDonation(req.params.id);
+
+        if (requests.some(r => r.status_pengajuan === 'menunggu')) {
+            return res.status(409).json({
+                success: false,
+                message: 'Barang tidak bisa dihapus karena ada pengajuan yang masih menunggu.'
+            });
+        }
+
+        await Donation.remove(req.params.id);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Donasi berhasil dihapus.'
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Gagal menghapus donasi.'
         });
     }
 };

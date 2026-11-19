@@ -123,6 +123,20 @@ router.post(
     donationController.createDonation
 );
 
+// GET /api/donasi/saya/:id
+router.get(
+    '/saya/:id',
+    authenticate,
+    [
+        param('id')
+            .isInt()
+            .withMessage('id harus berupa angka.')
+            .toInt()
+    ],
+    validateRequest,
+    donationController.getMyDonationDetail
+);
+
 // GET /api/donasi/:id
 router.get(
     '/:id',
@@ -134,6 +148,66 @@ router.get(
     ],
     validateRequest,
     donationController.getDetail
+);
+
+// PUT /api/donasi/:id
+router.put(
+    '/:id',
+    authenticate,
+    uploadGambar,
+    [
+        param('id')
+            .isInt()
+            .withMessage('id harus berupa angka.')
+            .toInt(),
+
+        body('nama_barang')
+            .optional()
+            .trim()
+            .notEmpty()
+            .withMessage('Nama barang tidak boleh kosong.')
+            .isLength({ max: 200 })
+            .withMessage('Nama barang maksimal 200 karakter.'),
+
+        body('id_kategori')
+            .optional()
+            .isInt()
+            .withMessage('id_kategori harus berupa angka.')
+            .toInt(),
+
+        body('kondisi_barang')
+            .optional()
+            .isIn(['baru', 'baik', 'layak_pakai'])
+            .withMessage('kondisi_barang harus baru, baik, atau layak_pakai.'),
+
+        body('lokasi_barang')
+            .optional()
+            .trim()
+            .notEmpty()
+            .withMessage('Lokasi barang tidak boleh kosong.'),
+
+        body('deskripsi_barang')
+            .optional()
+            .trim()
+            .isLength({ max: 1000 })
+            .withMessage('Deskripsi maksimal 1000 karakter.')
+    ],
+    validateRequest,
+    donationController.updateDonation
+);
+
+// DELETE /api/donasi/:id
+router.delete(
+    '/:id',
+    authenticate,
+    [
+        param('id')
+            .isInt()
+            .withMessage('id harus berupa angka.')
+            .toInt()
+    ],
+    validateRequest,
+    donationController.deleteDonation
 );
 
 module.exports = router;
