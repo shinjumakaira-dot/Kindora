@@ -6,15 +6,18 @@
 
 ## 📌 Anggota Kelompok & Pembagian Tugas
 
-| **[Rafa Novtria]** | Frontend & UI/UX | Desain mockup, slicing UI (HTML/CSS/JS), antarmuka pengguna | <br>
-| **[Destra Elisya Putri Ambadar]** | Backend & Database | Perancangan Database SQL, Pembuatan API, Logika Bisnis | <br>
-| **[Navika Farsabila]** | DevOps & Testing | Git Flow, Deployment, Testing, & Fitur Tambahan |
+| **[Rafa Novtria]** | Frontend & UI/UX | Desain mockup, slicing UI (HTML/CSS/JS), antarmuka pengguna | novtriarafa-bit (novtriarafa@gmail.com <br>
+| **[Destra Elisya Putri Ambadar]** | Backend & Database | Perancangan Database SQL, Pembuatan API, Logika Bisnis | elisyayaa (elisyadestra@gmail.com) <br>
+| **[Navika Farsabila]** | DevOps & Testing | Git Flow, Deployment, Testing, & Fitur Tambahan | shinjumakaira-dot (shinjumakaira@gmail.com)
 
 ---
 
 ## 💡 Deskripsi Proyek
 
 Kindora hadir untuk menyelesaikan masalah penumpukan barang layak pakai yang tidak terpakai dengan menyalurkannya kepada pihak yang membutuhkan. Sistem ini memfasilitasi 2 jenis pengguna: Donatur dan Penerima, tanpa Admin. Kalau barang masih tersedia, penerima chat donatur lalu COD langsung tanpa persetujuan admin.
+
+## Dokumentasi
+- [User Story Kindora](USER_STORY.md)
 
 ### ✨ Fitur Utama (MVP)
 1. **Autentikasi**: Register & Login Pengguna
