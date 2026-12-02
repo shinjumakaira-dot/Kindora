@@ -48,7 +48,9 @@ const Donation = {
     },
 
     // Katalog: hanya barang tersedia, bisa cari kata kunci dan filter kategori
-    async findCatalog({ q, kategori_id, limit }) {
+    async findCatalog({ q, kategori_id, limit, page }) {
+        const offset = (page - 1) * limit;
+
         let query = supabase
             .from('donasi_barang')
             .select(columns, { count: 'exact' })
@@ -64,7 +66,7 @@ const Donation = {
 
         const { data, error, count } = await query
             .order('tanggal_dibuat', { ascending: false })
-            .limit(limit);
+            .range(offset, offset + limit - 1);
 
         if (error) throw error;
 

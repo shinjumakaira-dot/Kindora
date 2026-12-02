@@ -58,7 +58,7 @@ const uploadGambar = (req, res, next) => {
     });
 };
 
-// GET /api/donasi?q=&kategori_id=&limit=
+// GET /api/donasi?q=&kategori_id=&limit=&page=
 router.get(
     '/',
     [
@@ -77,6 +77,12 @@ router.get(
             .optional()
             .isInt({ min: 1, max: 100 })
             .withMessage('limit harus antara 1 sampai 100.')
+            .toInt(),
+
+        query('page')
+            .optional()
+            .isInt({ min: 1 })
+            .withMessage('page harus berupa angka minimal 1.')
             .toInt()
     ],
     validateRequest,

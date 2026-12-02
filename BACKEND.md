@@ -44,7 +44,75 @@ Publik:
 - POST /api/auth/login - login, body: email, password, balasan: token JWT
 - GET /api/beranda - ringkasan beranda: total donasi tersedia, total kategori, daftar kategori, 6 donasi terbaru
 - GET /api/kategori - daftar kategori
-- GET /api/donasi - katalog donasi tersedia, query: q (kata kunci, maks 100 karakter), kategori_id (angka), limit (1-100, default 20), urut tanggal terbaru, balasan: data dan total
+- GET /api/donasi - katalog donasi tersedia, query: q (kata kunci, maks 100 karakter), kategori_id (angka, harus ada di database), limit (1-100, default 20), page (minimal 1, default 1), urut tanggal terbaru, balasan: data, total, dan pagination
+
+## Contoh respons Beranda dan katalog
+
+GET /api/beranda, publik, tanpa autentikasi:
+
+```json
+{
+  "success": true,
+  "message": "Ringkasan beranda berhasil diambil.",
+  "data": {
+    "total_donasi_tersedia": 12,
+    "total_kategori": 5,
+    "kategori": [{ "id": 1, "nama_kategori": "Pakaian", "keterangan": null }],
+    "donasi_terbaru": [{ "id": 3, "nama_barang": "Jaket", "nama_kategori": "Pakaian", "status_donasi": "tersedia" }]
+  }
+}
+```
+
+GET /api/kategori, publik, tanpa autentikasi:
+
+```json
+{
+  "success": true,
+  "message": "Daftar kategori berhasil diambil.",
+  "data": [{ "id": 1, "nama_kategori": "Pakaian", "keterangan": null }]
+}
+```
+
+GET /api/donasi?page=2&limit=20, publik, tanpa autentikasi:
+
+```json
+{
+  "success": true,
+  "message": "Katalog donasi berhasil diambil.",
+  "data": [{ "id": 3, "nama_barang": "Jaket", "nama_kategori": "Pakaian", "status_donasi": "tersedia" }],
+  "total": 25,
+  "pagination": { "total": 25, "page": 2, "limit": 20, "total_pages": 2 }
+}
+```
+
+GET /api/donasi?kategori_id=99, kategori tidak ada, balasan 422:
+
+```json
+{
+  "success": false,
+  "message": "Validasi gagal.",
+  "errors": [{ "field": "kategori_id", "message": "Kategori tidak ditemukan." }]
+}
+```
+
+GET /api/donasi?page=0, balasan 422:
+
+```json
+{
+  "success": false,
+  "message": "Validasi gagal.",
+  "errors": [{ "field": "page", "message": "page harus berupa angka minimal 1." }]
+}
+```
+
+GET /api/user tanpa token, balasan 401:
+
+```json
+{
+  "success": false,
+  "message": "Token autentikasi tidak ditemukan."
+}
+```
 - GET /api/donasi/:id - detail barang, semua status, balasan: data barang, nama_kategori, pemilik (id, nama_lengkap, email)
 
 Wajib login, kirim header Authorization: Bearer <token>:

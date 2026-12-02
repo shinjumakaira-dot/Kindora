@@ -14,7 +14,7 @@ const withCategoryName = (donations, categories) => {
     }));
 };
 
-// GET /api/donasi?q=&kategori_id=&limit=
+// GET /api/donasi?q=&kategori_id=&limit=&page=
 exports.getCatalog = async (req, res) => {
     try {
         const q = (req.query.q || '').replace(/[%_,]/g, '').trim();
@@ -22,11 +22,25 @@ exports.getCatalog = async (req, res) => {
             ? Number(req.query.kategori_id)
             : null;
         const limit = req.query.limit ? Number(req.query.limit) : 20;
+        const page = req.query.page ? Number(req.query.page) : 1;
+
+        if (kategori_id) {
+            const category = await Category.findById(kategori_id);
+
+            if (!category) {
+                return res.status(422).json({
+                    success: false,
+                    message: 'Validasi gagal.',
+                    errors: [{ field: 'kategori_id', message: 'Kategori tidak ditemukan.' }]
+                });
+            }
+        }
 
         const { rows, total } = await Donation.findCatalog({
             q: q || null,
             kategori_id,
-            limit
+            limit,
+            page
         });
 
         const categories = await Category.findAll();
@@ -35,7 +49,13 @@ exports.getCatalog = async (req, res) => {
             success: true,
             message: 'Katalog donasi berhasil diambil.',
             data: withCategoryName(rows, categories),
-            total
+            total,
+            pagination: {
+                total,
+                page,
+                limit,
+                total_pages: total ? Math.ceil(total / limit) : 0
+            }
         });
 
     } catch (error) {
