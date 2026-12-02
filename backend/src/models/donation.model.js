@@ -68,6 +68,29 @@ const Donation = {
             .order('tanggal_dibuat', { ascending: false })
             .range(offset, offset + limit - 1);
 
+        // Supabase balas 416 (PGRST103) kalau offset melewati jumlah data,
+        // itu bukan error server, tapi halaman kosong.
+        if (error && error.code === 'PGRST103') {
+            let countQuery = supabase
+                .from('donasi_barang')
+                .select('id', { count: 'exact', head: true })
+                .eq('status_donasi', 'tersedia');
+
+            if (kategori_id) {
+                countQuery = countQuery.eq('id_kategori', kategori_id);
+            }
+
+            if (q) {
+                countQuery = countQuery.or(`nama_barang.ilike.%${q}%,deskripsi_barang.ilike.%${q}%`);
+            }
+
+            const counted = await countQuery;
+
+            if (counted.error) throw counted.error;
+
+            return { rows: [], total: counted.count };
+        }
+
         if (error) throw error;
 
         return { rows: data, total: count };
