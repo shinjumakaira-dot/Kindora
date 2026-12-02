@@ -17,8 +17,28 @@ const withCategoryName = (donations, categories) => {
 // GET /api/donasi?q=&kategori_id=&limit=&page=
 exports.getCatalog = async (req, res) => {
     try {
-        // Koma dan kurung dihapus karena koma memisahkan filter di Supabase .or()
-        const q = (req.query.q || '').replace(/[%_(),\\]/g, '').trim();
+        // Query param yang diisi lebih dari satu kali ditolak, kalau tidak
+        // nilainya jadi array dan Number() menghasilkan NaN.
+        const duplikat = ['q', 'kategori_id', 'limit', 'page']
+            .find(k => Array.isArray(req.query[k]));
+
+        if (duplikat) {
+            return res.status(422).json({
+                success: false,
+                message: 'Validasi gagal.',
+                errors: [{ field: duplikat, message: 'Parameter tidak boleh diisi lebih dari satu kali.' }]
+            });
+        }
+
+        // Koma dan kurung diganti spasi karena koma memisahkan filter di
+        // Supabase .or(). Tanda % dan _ di-escape supaya dicari harfiah,
+        // bukan sebagai wildcard ilike.
+        const q = (req.query.q || '')
+            .replace(/[,()]/g, ' ')
+            .trim()
+            .replace(/\\/g, '\\\\')
+            .replace(/%/g, '\\%')
+            .replace(/_/g, '\\_');
         const kategori_id = req.query.kategori_id
             ? Number(req.query.kategori_id)
             : null;
@@ -60,6 +80,7 @@ exports.getCatalog = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil katalog donasi.'
@@ -95,6 +116,7 @@ exports.getDetail = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil detail barang.'
@@ -151,6 +173,7 @@ exports.createDonation = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal menambahkan donasi.'
@@ -171,6 +194,7 @@ exports.getMyDonations = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil daftar donasi saya.'
@@ -207,6 +231,7 @@ exports.getMyDonationDetail = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil detail donasi saya.'
@@ -278,6 +303,7 @@ exports.updateDonation = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengubah donasi.'
@@ -328,6 +354,7 @@ exports.deleteDonation = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal donation:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal menghapus donasi.'

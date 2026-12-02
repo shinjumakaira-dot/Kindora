@@ -26,7 +26,7 @@ Alamat tersebut merupakan alamat server lokal, bukan alamat aplikasi yang dapat 
 
 Rancangan tabel database diletakkan pada file:
 
-`supabase/migrations/`
+`backend/supabase/migrations/`
 
 # Entity Relationship Diagram (ERD)
 
@@ -45,6 +45,7 @@ Publik:
 - GET /api/beranda - ringkasan beranda: total donasi tersedia, total kategori, daftar kategori, 6 donasi terbaru
 - GET /api/kategori - daftar kategori
 - GET /api/donasi - katalog donasi tersedia, query: q (kata kunci, maks 100 karakter), kategori_id (angka, harus ada di database), limit (1-100, default 20), page (minimal 1, default 1), urut tanggal terbaru, balasan: data, total, dan pagination
+- GET /api/donasi/:id - detail barang, semua status, balasan: data barang, nama_kategori, pemilik (id, nama_lengkap, email)
 
 ## Contoh respons Beranda dan katalog
 
@@ -105,6 +106,8 @@ GET /api/donasi?page=0, balasan 422:
 }
 ```
 
+Catatan pagination: kalau total 0, pagination total_pages 0 dan page tetap 1, artinya katalog kosong.
+
 GET /api/user tanpa token, balasan 401:
 
 ```json
@@ -113,7 +116,6 @@ GET /api/user tanpa token, balasan 401:
   "message": "Token autentikasi tidak ditemukan."
 }
 ```
-- GET /api/donasi/:id - detail barang, semua status, balasan: data barang, nama_kategori, pemilik (id, nama_lengkap, email)
 
 Wajib login, kirim header Authorization: Bearer <token>:
 - POST /api/auth/logout - logout, token masuk daftar blokir

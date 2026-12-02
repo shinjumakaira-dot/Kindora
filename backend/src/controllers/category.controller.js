@@ -12,6 +12,7 @@ exports.getCategories = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Gagal kategori:', error);
         return res.status(500).json({
             success: false,
             message: 'Gagal mengambil daftar kategori.'

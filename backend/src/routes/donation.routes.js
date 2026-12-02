@@ -26,16 +26,19 @@ const validateRequest = (req, res, next) => {
     next();
 };
 
-// Upload gambar: hanya file gambar, maksimal 5 MB, disimpan di memori
+// Upload gambar: hanya JPG, PNG, WebP, dan GIF, maksimal 5 MB, disimpan di memori.
+// SVG ditolak karena bisa berisi script.
+const gambarDiizinkan = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        if (file.mimetype.startsWith('image/')) {
+        if (gambarDiizinkan.includes(file.mimetype)) {
             return cb(null, true);
         }
 
-        cb(new Error('File harus berupa gambar.'));
+        cb(new Error('File harus berupa gambar JPG, PNG, WebP, atau GIF.'));
     }
 });
 

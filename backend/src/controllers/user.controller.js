@@ -52,7 +52,7 @@ exports.updateProfile = async (req, res) => {
         }
 
         if (Object.keys(updates).length === 0) {
-            return res.status(400).json({
+            return res.status(422).json({
                 success: false,
                 message: 'Tidak ada data profil yang diperbarui.'
             });
