@@ -56,7 +56,7 @@ const Donation = {
             .select(columns, { count: 'exact' })
             .eq('status_donasi', 'tersedia');
 
-        if (kategori_id) {
+        if (kategori_id !== null && kategori_id !== undefined) {
             query = query.eq('id_kategori', kategori_id);
         }
 
@@ -76,7 +76,7 @@ const Donation = {
                 .select('id', { count: 'exact', head: true })
                 .eq('status_donasi', 'tersedia');
 
-            if (kategori_id) {
+            if (kategori_id !== null && kategori_id !== undefined) {
                 countQuery = countQuery.eq('id_kategori', kategori_id);
             }
 

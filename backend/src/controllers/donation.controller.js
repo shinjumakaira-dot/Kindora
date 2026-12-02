@@ -17,14 +17,15 @@ const withCategoryName = (donations, categories) => {
 // GET /api/donasi?q=&kategori_id=&limit=&page=
 exports.getCatalog = async (req, res) => {
     try {
-        const q = (req.query.q || '').replace(/[%_,]/g, '').trim();
+        // Koma dan kurung dihapus karena koma memisahkan filter di Supabase .or()
+        const q = (req.query.q || '').replace(/[%_(),\\]/g, '').trim();
         const kategori_id = req.query.kategori_id
             ? Number(req.query.kategori_id)
             : null;
         const limit = req.query.limit ? Number(req.query.limit) : 20;
         const page = req.query.page ? Number(req.query.page) : 1;
 
-        if (kategori_id) {
+        if (kategori_id !== null) {
             const category = await Category.findById(kategori_id);
 
             if (!category) {
@@ -103,7 +104,10 @@ exports.getDetail = async (req, res) => {
 
 // Mengunggah gambar ke Supabase Storage bucket donasi, mengembalikan URL publik
 const uploadGambar = async (file) => {
-    const ext = file.originalname.split('.').pop().toLowerCase();
+    const parts = file.originalname.split('.');
+    const ext = parts.length > 1
+        ? parts.pop().toLowerCase()
+        : (file.mimetype.split('/')[1] || 'jpg');
     const namaFile = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`;
 
     const { error } = await supabase.storage
@@ -236,7 +240,7 @@ exports.updateDonation = async (req, res) => {
             });
         }
 
-        if (req.body.id_kategori) {
+        if (req.body.id_kategori !== undefined) {
             const category = await Category.findById(req.body.id_kategori);
 
             if (!category) {
