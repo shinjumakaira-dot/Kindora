@@ -474,7 +474,7 @@
     const passwordGroup = document.getElementById("passwordGroup");
 
     const message = document.getElementById("message");
-    const API_BASE = "http://localhost:3000/api";
+    const API_BASE = "https://kindora-tau.vercel.app/api";
     const togglePassword = document.getElementById("togglePassword");
     const eyeIcon = document.getElementById("eyeIcon");
 
