@@ -185,7 +185,7 @@
 </footer>
 
 <script>
-    const API_BASE = "http://localhost:3000/api";
+    const API_BASE = "https://kindora-tau.vercel.app/api";
     const token = localStorage.getItem("kindora_token");
 
     // Periksa token dari backend, bukan cuma flag demo
