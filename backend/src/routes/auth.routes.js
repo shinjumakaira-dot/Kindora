@@ -63,6 +63,8 @@ router.post(
             .normalizeEmail(),
 
         body('password')
+            .isString()
+            .withMessage('Password harus berupa teks.')
             .notEmpty()
             .withMessage('Password wajib diisi.')
     ],
