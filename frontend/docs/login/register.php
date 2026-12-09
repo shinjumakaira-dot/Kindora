@@ -326,7 +326,7 @@
     const confirmPassword = document.getElementById("confirmPassword");
 
     const message = document.getElementById("message");
-    const API_BASE = "http://localhost:3000/api";
+    const API_BASE = "https://kindora-tau.vercel.app/api";
 
     const groups = {
         nama: document.getElementById("nameGroup"),
