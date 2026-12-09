@@ -14,12 +14,12 @@ const withCategoryName = (donations, categories) => {
     }));
 };
 
-// GET /api/donasi?q=&kategori_id=&limit=&page=
+// GET /api/donasi?q=&kategori_id=&limit=&page=&sort=
 exports.getCatalog = async (req, res) => {
     try {
         // Query param yang diisi lebih dari satu kali ditolak, kalau tidak
         // nilainya jadi array dan Number() menghasilkan NaN.
-        const duplikat = ['q', 'kategori_id', 'limit', 'page']
+        const duplikat = ['q', 'kategori_id', 'limit', 'page', 'sort']
             .find(k => Array.isArray(req.query[k]));
 
         if (duplikat) {
@@ -44,6 +44,7 @@ exports.getCatalog = async (req, res) => {
             : null;
         const limit = req.query.limit ? Number(req.query.limit) : 20;
         const page = req.query.page ? Number(req.query.page) : 1;
+        const sort = req.query.sort || 'terbaru';
 
         if (kategori_id !== null) {
             const category = await Category.findById(kategori_id);
@@ -61,7 +62,8 @@ exports.getCatalog = async (req, res) => {
             q: q || null,
             kategori_id,
             limit,
-            page
+            page,
+            sort
         });
 
         const categories = await Category.findAll();

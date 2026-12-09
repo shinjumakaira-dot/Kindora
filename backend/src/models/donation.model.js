@@ -48,7 +48,7 @@ const Donation = {
     },
 
     // Katalog: hanya barang tersedia, bisa cari kata kunci dan filter kategori
-    async findCatalog({ q, kategori_id, limit, page }) {
+    async findCatalog({ q, kategori_id, limit, page, sort }) {
         const offset = (page - 1) * limit;
 
         let query = supabase
@@ -65,7 +65,7 @@ const Donation = {
         }
 
         const { data, error, count } = await query
-            .order('tanggal_dibuat', { ascending: false })
+            .order('tanggal_dibuat', { ascending: sort === 'terlama' })
             .range(offset, offset + limit - 1);
 
         // Supabase balas 416 (PGRST103) kalau offset melewati jumlah data,

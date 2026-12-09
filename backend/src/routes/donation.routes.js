@@ -61,7 +61,7 @@ const uploadGambar = (req, res, next) => {
     });
 };
 
-// GET /api/donasi?q=&kategori_id=&limit=&page=
+// GET /api/donasi?q=&kategori_id=&limit=&page=&sort=
 router.get(
     '/',
     [
@@ -86,7 +86,12 @@ router.get(
             .optional()
             .isInt({ min: 1 })
             .withMessage('page harus berupa angka minimal 1.')
-            .toInt()
+            .toInt(),
+
+        query('sort')
+            .optional()
+            .isIn(['terbaru', 'terlama'])
+            .withMessage('sort harus terbaru atau terlama.')
     ],
     validateRequest,
     donationController.getCatalog
