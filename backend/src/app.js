@@ -5,6 +5,9 @@ const cors = require('cors');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
+const categoryRoutes = require('./routes/category.routes');
+const donationRoutes = require('./routes/donation.routes');
+const homeRoutes = require('./routes/home.routes');
 
 const app = express();
 
@@ -33,6 +36,11 @@ app.use('/api/auth', authRoutes);
 
 // Route pengguna
 app.use('/api/user', userRoutes);
+
+// Route publik: beranda, kategori, katalog donasi
+app.use('/api/beranda', homeRoutes);
+app.use('/api/kategori', categoryRoutes);
+app.use('/api/donasi', donationRoutes);
 
 // Menangani endpoint yang tidak ditemukan
 app.use((req, res) => {

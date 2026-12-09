@@ -57,6 +57,8 @@ router.put(
     '/password',
     [
         body('password_lama')
+            .isString()
+            .withMessage('Password saat ini harus berupa teks.')
             .notEmpty()
             .withMessage('Password saat ini wajib diisi.'),
 
