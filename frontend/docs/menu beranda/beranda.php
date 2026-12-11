@@ -3,40 +3,44 @@
 // Data contoh donasi sementara sebelum integrasi backend
 $donasi = [
     [
-        "nama" => "Kemeja Anak",
+        "nama" => "Seragam Sekolah",
         "kategori" => "Pakaian",
         "kondisi" => "Baik",
         "donatur" => "Siti Aisyah",
+        "lokasi" => "Semen, Kota Kediri",
         "waktu" => "2 jam yang lalu",
-        "status" => "Tersedia",
-        "gambar" => "👔"
+        "status" => "Menunggu Konfirmasi",
+        "gambar" => "../../assets/seragam2.jpg"
     ],
     [
         "nama" => "Buku Pelajaran",
         "kategori" => "Buku",
         "kondisi" => "Baik",
         "donatur" => "Budi Santoso",
+        "lokasi" => "Mojoroto Kota Kediri",
         "waktu" => "5 jam yang lalu",
         "status" => "Dalam proses",
-        "gambar" => "📚"
+        "gambar" => "../../assets/buku2.png"
     ],
     [
-        "nama" => "Tas Ransel",
+        "nama" => "Tas Ransel Anak",
         "kategori" => "Tas",
         "kondisi" => "Baik",
         "donatur" => "Rina Lestari",
+        "lokasi" => "Ngampel Kota Kediri",
         "waktu" => "8 jam yang lalu",
         "status" => "Tersedia",
-        "gambar" => "🎒"
+        "gambar" => "../../assets/tas-ransel2.avif"
     ],
     [
-        "nama" => "Sepatu Anak",
+        "nama" => "Sepatu Sekolah",
         "kategori" => "Sepatu",
         "kondisi" => "Cukup Baik",
         "donatur" => "Andi Pratama",
+        "lokasi" => "Pagu Kab.Kediri",
         "waktu" => "1 hari yang lalu",
         "status" => "Sudah didonasikan",
-        "gambar" => "👟"
+        "gambar" => "../../assets/sepatu2.jpg"
     ]
 ];
 
@@ -88,6 +92,23 @@ $kategori = [
             padding-bottom: 115px;
             position: relative;
             box-shadow: 0 0 25px rgba(0, 80, 50, 0.08);
+        }
+
+        /* SAPAAN PENGGUNA */
+        .greeting {
+            padding: 0 20px;
+            margin: 0 0 20px;
+        }
+
+        .greeting h2 {
+            font-size: 20px;
+            color: #086443;
+            margin-bottom: 5px;
+        }
+
+        .greeting p {
+            font-size: 13px;
+            color: #63a98b;
         }
 
         /* HEADER */
@@ -365,18 +386,34 @@ $kategori = [
             min-width: 0;
             box-shadow: 0 3px 8px rgba(0, 80, 50, 0.04);
         }
-
+                
         .product-image {
             width: 40%;
             min-width: 0;
             min-height: 105px;
             border-radius: 15px;
             background: #eeeae2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 43px;
+            overflow: hidden;
+            position: relative;
         }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            min-height: 105px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-fallback {
+            width: 100%;
+            min-height: 105px;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+
 
         .product-info {
             flex: 1;
@@ -513,6 +550,16 @@ $kategori = [
             bottom: -9px;
         }
 
+        /* GAMBAR KARTU DONASI */
+    
+        .image-fallback {
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
         /* RESPONSIVE */
 
         @media (min-width: 600px) {
@@ -580,6 +627,12 @@ $kategori = [
             🔔
         </button>
     </header>
+
+    <!-- SAPAAN PENGGUNA -->
+    <div class="greeting">
+        <h2>Halo, <?= htmlspecialchars($_SESSION['akun']['nama'] ?? 'Pengguna') ?>! 👋</h2>
+        <p>Selamat datang kembali di Kindora.</p>
+    </div>
 
     <!-- SEARCH -->
     <div class="search-area">
@@ -662,60 +715,93 @@ $kategori = [
 
         <div class="donation-grid" id="donationGrid">
 
-            <?php foreach ($donasi as $item): ?>
+        
+        <?php foreach ($donasi as $item): ?>
 
-                <?php
-                    $statusClass = "available";
+            <?php
+                $statusClass = "available";
 
-                    if ($item['status'] === "Dalam proses") {
-                        $statusClass = "process";
-                    } elseif ($item['status'] === "Sudah didonasikan") {
-                        $statusClass = "donated";
-                    }
-                ?>
+                if ($item['status'] === "Dalam proses") {
+                    $statusClass = "process";
+                } elseif ($item['status'] === "Sudah didonasikan") {
+                    $statusClass = "donated";
+                }
+            ?>
 
-                <article
-                    class="donation-card"
-                    data-name="<?= strtolower(htmlspecialchars($item['nama'])) ?>"
-                    data-category="<?= strtolower(htmlspecialchars($item['kategori'])) ?>"
-                >
+            <article
+                class="donation-card"
+                data-name="<?= strtolower(htmlspecialchars($item['nama'])) ?>"
+                data-category="<?= strtolower(htmlspecialchars($item['kategori'])) ?>"
+            >
 
-                    <div class="product-image">
-                        <?= $item['gambar'] ?>
+                <!-- GAMBAR BARANG -->
+                <div class="product-image">
+                    <img
+                        src="<?= htmlspecialchars($item['gambar']) ?>"
+                        alt="<?= htmlspecialchars($item['nama']) ?>"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+
+                    <div class="image-fallback" style="display:none;">
+                        📦
+                    </div>
+                </div>
+
+                <!-- INFORMASI BARANG -->
+                <div class="product-info">
+
+                    <!-- STATUS -->
+                    <span class="status <?= $statusClass ?>">
+                        <?= htmlspecialchars($item['status']) ?>
+                    </span>
+
+                    <!-- NAMA BARANG -->
+                    <h3>
+                        <?= htmlspecialchars($item['nama']) ?>
+                    </h3>
+
+                    <!-- KATEGORI -->
+                    <div class="product-detail">
+                        <span>🏷️</span>
+                        <strong>
+                            <?= htmlspecialchars($item['kategori']) ?>
+                        </strong>
                     </div>
 
-                    <div class="product-info">
-
-                        <span class="status <?= $statusClass ?>">
-                            <?= htmlspecialchars($item['status']) ?>
-                        </span>
-
-                        <h3><?= htmlspecialchars($item['nama']) ?></h3>
-
-                        <div class="product-detail">
-                            <span>♧</span>
-                            <strong><?= htmlspecialchars($item['kategori']) ?></strong>
-                        </div>
-
-                        <div class="product-detail">
-                            <span>♧</span>
-                            Kondisi: <?= htmlspecialchars($item['kondisi']) ?>
-                        </div>
-
-                        <div class="product-detail">
-                            <span>♙</span>
-                            Donatur: <?= htmlspecialchars($item['donatur']) ?>
-                        </div>
-
-                        <div class="product-detail">
-                            <span>◷</span>
-                            <?= htmlspecialchars($item['waktu']) ?>
-                        </div>
-
+                    <!-- KONDISI -->
+                    <div class="product-detail">
+                        <span>📋</span>
+                        Kondisi:
+                        <?= htmlspecialchars($item['kondisi']) ?>
                     </div>
-                </article>
 
-            <?php endforeach; ?>
+                    <!-- DONATUR -->
+                    <div class="product-detail">
+                        <span>👤</span>
+                        Donatur:
+                        <?= htmlspecialchars($item['donatur']) ?>
+                    </div>
+
+                    <!-- LOKASI -->
+                    <div class="product-detail">
+                        <span>📍</span>
+                        <?= htmlspecialchars($item['lokasi']) ?>
+                    </div>
+
+                    <!-- WAKTU -->
+                    <div class="product-detail">
+                        <span>🕒</span>
+                        <?= htmlspecialchars($item['waktu']) ?>
+                    </div>
+
+                    
+
+                </div>
+
+            </article>
+
+        <?php endforeach; ?>
+
 
         </div>
 
