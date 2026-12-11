@@ -577,7 +577,7 @@ $kategori = [
         </div>
 
         <button class="notification" onclick="showNotification()">
-            ♧
+            🔔
         </button>
     </header>
 
