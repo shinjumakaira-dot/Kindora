@@ -8,6 +8,8 @@ const userRoutes = require('./routes/user.routes');
 const categoryRoutes = require('./routes/category.routes');
 const donationRoutes = require('./routes/donation.routes');
 const homeRoutes = require('./routes/home.routes');
+const pengajuanRoutes = require('./routes/pengajuan.routes');
+const chatRoutes = require('./routes/chat.routes');
 
 const app = express();
 
@@ -41,6 +43,10 @@ app.use('/api/user', userRoutes);
 app.use('/api/beranda', homeRoutes);
 app.use('/api/kategori', categoryRoutes);
 app.use('/api/donasi', donationRoutes);
+
+// Route pengajuan dan chat, wajib login
+app.use('/api/pengajuan', pengajuanRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Menangani endpoint yang tidak ditemukan
 app.use((req, res) => {

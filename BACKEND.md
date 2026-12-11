@@ -139,6 +139,33 @@ Wajib login, kirim header Authorization: Bearer <token>:
 - POST /api/donasi - tambah donasi, multipart/form-data, field gambar opsional (maks 5 MB), body: nama_barang, id_kategori (angka), kondisi_barang (baru, baik, layak_pakai), lokasi_barang, deskripsi_barang opsional
 - PUT /api/donasi/:id - ubah donasi milik sendiri, hanya saat status tersedia, multipart/form-data, semua field opsional, gambar boleh diganti
 - DELETE /api/donasi/:id - hapus donasi milik sendiri, hanya saat status tersedia dan tidak ada pengajuan yang masih menunggu
+- POST /api/pengajuan - ajukan barang, body: id_donasi (angka), alasan, nama_penerima, nomor_hp, alamat_lengkap, rt_rw, desa_kelurahan, kecamatan, kota_kabupaten, kode_pos (5 angka); barang harus tersedia, tidak bisa mengajukan barang sendiri, satu barang satu pengajuan per pengguna
+- GET /api/pengajuan/saya - riwayat pengajuan milik sendiri, beserta nama dan foto barang
+- GET /api/pengajuan/saya/:id - detail pengajuan milik sendiri
+- GET /api/pengajuan/masuk - pengajuan untuk barang milik sendiri, beserta nama pemohon dan info barang
+- GET /api/pengajuan/masuk/:id - detail pengajuan masuk
+- PUT /api/pengajuan/:id/terima - pemilik menerima pengajuan, hanya saat pengajuan masih menunggu dan barang masih tersedia; pengajuan jadi disetujui dan barang jadi dalam_proses
+- PUT /api/pengajuan/:id/tolak - pemilik menolak pengajuan, hanya saat pengajuan masih menunggu; barang tetap tersedia
+- POST /api/chat/percakapan - mulai percakapan dengan pengguna lain, body: id_penerima (UUID); kalau sudah ada, balas percakapan yang lama
+- GET /api/chat/percakapan - daftar percakapan milik sendiri, beserta lawan bicara dan pesan terakhir, urut pesan terbaru dulu
+- GET /api/chat/percakapan/:id/pesan - riwayat pesan satu percakapan, terbaru dulu, query: page (minimal 1, default 1), limit (1-100, default 20)
+- POST /api/chat/percakapan/:id/pesan - kirim pesan, body: isi_pesan (maks 1000 karakter); hanya peserta percakapan yang bisa membaca dan mengirim
+
+Publik, tanpa autentikasi:
+- POST /api/auth/forgot-password - minta tautan reset, body: email; selalu balas 200 yang sama, tidak membocorkan apakah email terdaftar; tautan berlaku 15 menit
+- POST /api/auth/reset-password - reset password, body: token, password_baru (minimal 8 karakter, maksimal 72 byte); token salah atau kedaluwarsa balas 400
+
+## Alur pengajuan dan chat
+
+Pengajuan punya status menunggu, disetujui, atau ditolak. Barang yang pengajuannya diterima berubah dari tersedia menjadi dalam_proses, jadi tidak bisa diajukan pengguna lain dan tidak bisa diubah atau dihapus sampai selesai. Pengajuan lain yang masih menunggu untuk barang yang sama tidak bisa diterima lagi. Tidak ada persetujuan admin, keputusan langsung dari pemilik barang.
+
+Chat antar pengguna, satu pasangan pengguna hanya punya satu percakapan. Pesan diambil dengan polling biasa lewat GET riwayat pesan, tidak ada WebSocket. Percakapan hanya bisa dibuka oleh dua pengguna yang terlibat.
+
+FAQ dan Bantuan bersifat statis dan disimpan langsung di frontend, tidak ada endpoint khusus.
+
+## Migrasi baru
+
+Migrasi 04, 05, dan 06 di `backend/supabase/migrations/` harus dijalankan di Supabase sebelum dipakai live: 04 menambah kolom alasan dan alamat ke pengajuan_donasi, 05 membuat tabel token_reset_password, 06 membuat tabel percakapan dan pesan. Bucket donasi di Supabase Storage juga harus dibuat supaya upload gambar US-07 bisa jalan.
 
 ## Seeder
 

@@ -79,4 +79,42 @@ router.post(
     authController.logout
 );
 
+// POST /api/auth/forgot-password
+router.post(
+    '/forgot-password',
+    [
+        body('email')
+            .trim()
+            .isEmail()
+            .withMessage('Format email tidak valid.')
+            .normalizeEmail()
+    ],
+    validateRequest,
+    authController.forgotPassword
+);
+
+// POST /api/auth/reset-password
+router.post(
+    '/reset-password',
+    [
+        body('token')
+            .isString()
+            .withMessage('Token harus berupa teks.')
+            .trim()
+            .notEmpty()
+            .withMessage('Token reset wajib diisi.'),
+
+        body('password_baru')
+            .isString()
+            .isLength({ min: 8 })
+            .withMessage('Password minimal 8 karakter.')
+            .custom(value =>
+                Buffer.byteLength(value, 'utf8') <= 72
+            )
+            .withMessage('Password maksimal 72 byte.')
+    ],
+    validateRequest,
+    authController.resetPassword
+);
+
 module.exports = router;

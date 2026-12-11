@@ -1,0 +1,12 @@
+-- US-09: pengajuan barang butuh alasan dan info penerima beserta alamat tujuan.
+-- IF NOT EXISTS supaya aman dijalankan ulang.
+ALTER TABLE public.pengajuan_donasi
+ADD COLUMN IF NOT EXISTS alasan TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS nama_penerima TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS nomor_hp TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS alamat_lengkap TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS rt_rw TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS desa_kelurahan TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS kecamatan TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS kota_kabupaten TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS kode_pos TEXT NOT NULL DEFAULT '';
