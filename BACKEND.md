@@ -22,6 +22,8 @@ URL Server http://localhost:3000
 
 Alamat tersebut merupakan alamat server lokal, bukan alamat aplikasi yang dapat diakses secara publik.
 
+Env `CORS_ORIGIN` berisi daftar origin frontend yang diizinkan mengakses API, dipisah koma, contoh `https://frontend.example,http://localhost:8000`. Kalau env itu kosong, semua origin diizinkan. Endpoint login, register, dan reset password dibatasi 30 percobaan per IP dalam 15 menit, forgot password 10 percobaan per IP dalam 15 menit, lewatnya dibalas 429.
+
 ## Pengelolaan Database
 
 Rancangan tabel database diletakkan pada file:
