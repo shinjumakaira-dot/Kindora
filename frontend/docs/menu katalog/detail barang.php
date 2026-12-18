@@ -1,124 +1,3 @@
-
-
-<?php
-// ==========================================
-// DATA DETAIL BARANG
-// ==========================================
-
-$daftarBarang = [
-    [
-        "nama" => "Tas Ransel Anak",
-        "kategori" => "Tas",
-        "kondisi" => "Baik",
-        "stok" => 1,
-        "status" => "Tersedia",
-        "deskripsi" => "Tas ransel berwarna biru, bahan kuat dan masih dalam kondisi baik. Cocok untuk sekolah, kuliah, atau kegiatan sehari-hari.",
-        "lokasi" => "Ngampel, Kota Kediri",
-        "gambar" => "../../assets/tas-ransel.jpg",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ],
-    [
-        "nama" => "Seragam Sekolah",
-        "kategori" => "Pakaian",
-        "kondisi" => "Baik",
-        "stok" => 10,
-        "status" => "Tersedia",
-        "deskripsi" => "Seragam sekolah yang masih layak pakai dan bersih. Cocok untuk membantu kebutuhan perlengkapan sekolah anak.",
-        "lokasi" => "Semen, Kota Kediri",
-        "gambar" => "../../assets/seragam.png",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ],
-    [
-        "nama" => "Buku Pelajaran",
-        "kategori" => "Buku",
-        "kondisi" => "Baik",
-        "stok" => 15,
-        "status" => "Tersedia",
-        "deskripsi" => "Buku pelajaran untuk menunjang kegiatan belajar siswa.",
-        "lokasi" => "Mojoroto, Kota Kediri",
-        "gambar" => "../../assets/buku.jpg",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ],
-    [
-        "nama" => "Sepatu Sekolah",
-        "kategori" => "Perlengkapan Sekolah",
-        "kondisi" => "Baik",
-        "stok" => 8,
-        "status" => "Tersedia",
-        "deskripsi" => "Sepatu sekolah yang masih layak digunakan untuk kegiatan belajar.",
-        "lokasi" => "Pagu, Kab.Kediri",
-        "gambar" => "../../assets/sepatu.jpg",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ],
-    [
-        "nama" => "Jaket Anak",
-        "kategori" => "Pakaian",
-        "kondisi" => "Baik",
-        "stok" => 6,
-        "status" => "Tersedia",
-        "deskripsi" => "Jaket anak yang masih bagus dan nyaman digunakan.",
-        "lokasi" => "Banjarmlati, Kota Kediri",
-        "gambar" => "../../assets/jaket.webp",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ],
-    [
-        "nama" => "Boneka Teddy Bear",
-        "kategori" => "Mainan",
-        "kondisi" => "Baik",
-        "stok" => 4,
-        "status" => "Tersedia",
-        "deskripsi" => "Boneka teddy bear yang masih dalam kondisi baik dan layak diberikan kepada anak.",
-        "lokasi" => "Wates, Kab.Kediri",
-        "gambar" => "../../assets/boneka.jpg",
-        "donatur" => [
-            "nama" => "Siti Aisyah",
-            "telepon" => "0812 3456 7890",
-            "bergabung" => "10 Jan 2025",
-            "foto" => "../../assets/profil-donatur.png"
-        ]
-    ]
-];
-
-// ==========================================
-// AMBIL ID BARANG DARI URL
-// ==========================================
-
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-if (!isset($daftarBarang[$id])) {
-    http_response_code(404);
-    exit("Barang tidak ditemukan.");
-}
-
-$barang = $daftarBarang[$id];
-?>
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -631,16 +510,17 @@ body {
 
     <main class="content">
 
+        <p id="pesanError" style="display:none; text-align:center; padding:30px 10px; color:#52766b;"></p>
+
         <!-- FOTO BARANG -->
         <div class="product-gallery">
 
-            <img
-                src="<?= htmlspecialchars($barang['gambar']) ?>"
-                alt="<?= htmlspecialchars($barang['nama']) ?>"
-            >
+            <img id="gambarBarang" alt="Foto Barang" style="display:none;">
 
-            <span class="status-badge">
-                <?= htmlspecialchars($barang['status']) ?>
+            <div id="gambarFallback" style="height:100%; display:flex; align-items:center; justify-content:center; font-size:70px;">📦</div>
+
+            <span class="status-badge" id="statusBarang">
+                Memuat...
             </span>
 
         </div>
@@ -656,15 +536,15 @@ body {
         <!-- NAMA BARANG -->
         <section class="product-title">
 
-            <h2>
-                <?= htmlspecialchars($barang['nama']) ?>
+            <h2 id="namaBarang">
+                Memuat...
             </h2>
 
             <div class="category">
                 <span class="category-icon">🏷️</span>
 
-                <span>
-                    Kategori: <?= htmlspecialchars($barang['kategori']) ?>
+                <span id="kategoriBarang">
+                    Kategori: -
                 </span>
             </div>
 
@@ -682,8 +562,8 @@ body {
 
                 <div class="info-text">
                     <span>Kondisi</span>
-                    <strong>
-                        <?= htmlspecialchars($barang['kondisi']) ?>
+                    <strong id="kondisiBarang">
+                        -
                     </strong>
                 </div>
 
@@ -692,13 +572,13 @@ body {
             <div class="info-box">
 
                 <div class="info-icon">
-                    📦
+                    📅
                 </div>
 
                 <div class="info-text">
-                    <span>Tersedia</span>
-                    <strong>
-                        <?= htmlspecialchars((string)$barang['stok']) ?>
+                    <span>Diupload</span>
+                    <strong id="tanggalBarang">
+                        -
                     </strong>
                 </div>
 
@@ -716,8 +596,8 @@ body {
 
         </div>
 
-        <div class="description-box">
-            <?= htmlspecialchars($barang['deskripsi']) ?>
+        <div class="description-box" id="deskripsiBarang">
+            Memuat...
         </div>
 
 
@@ -731,8 +611,8 @@ body {
 
                 <strong>Lokasi Donasi</strong>
 
-                <span>
-                    <?= htmlspecialchars($barang['lokasi']) ?>
+                <span id="lokasiBarang">
+                    -
                 </span>
 
             </div>
@@ -756,21 +636,15 @@ body {
             <div class="donor-card">
 
                 <div class="donor-photo">
-
-                    <img
-                        src="<?= htmlspecialchars($barang['donatur']['foto']) ?>"
-                        alt="Foto Donatur"
-                        onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-size:48px;display:flex;align-items:center;justify-content:center;height:100%&quot;>👩🏻</span>';"
-                    >
-
+                    <span style="font-size:48px;display:flex;align-items:center;justify-content:center;height:100%">👩🏻</span>
                 </div>
 
                 <div class="donor-details">
 
                     <div class="donor-name">
 
-                        <strong>
-                            <?= htmlspecialchars($barang['donatur']['nama']) ?>
+                        <strong id="namaDonatur">
+                            -
                         </strong>
 
                         <span class="donor-label">
@@ -781,24 +655,14 @@ body {
 
                     <div class="donor-meta">
 
-                        <span>☎</span>
+                        <span>✉</span>
 
-                        <span>
-                            <?= htmlspecialchars($barang['donatur']['telepon']) ?>
+                        <span id="emailDonatur">
+                            -
                         </span>
 
                     </div>
 
-                    <div class="donor-meta">
-
-                        <span>▣</span>
-
-                        <span>
-                            Bergabung sejak
-                            <?= htmlspecialchars($barang['donatur']['bergabung']) ?>
-                        </span>
-
-                    </div>
 
                 </div>
 
@@ -808,7 +672,7 @@ body {
 
 
         <!-- TOMBOL AJUKAN -->
-         <a href="../menu katalog/ajukan barang.php?id=<?= $id ?>"
+         <a href="#" id="tombolAjukan"
             class="apply-button">
 
             <span>➤</span>
@@ -823,7 +687,7 @@ body {
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
-        <a href="../menuberanda/beranda.php"
+        <a href="../menu beranda/beranda.php"
            class="nav-item">
 
             <span class="nav-icon">⌂</span>
@@ -870,6 +734,22 @@ body {
 
 <script>
 
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+const LABEL_KONDISI = {
+    "baru": "Baru",
+    "baik": "Baik",
+    "layak_pakai": "Layak Pakai"
+};
+
+const LABEL_STATUS = {
+    "tersedia": "Tersedia",
+    "dalam_proses": "Dalam Proses",
+    "sudah_didonasi": "Sudah Didonasikan"
+};
+
+let lokasiBarang = "";
+
 // NOTIFIKASI
 function showNotification() {
     alert("Belum ada notifikasi baru.");
@@ -877,8 +757,91 @@ function showNotification() {
 
 // LOKASI
 function showLocation() {
-    alert("Lokasi donasi: Sukomoro, Nganjuk.");
+    alert("Lokasi donasi: " + (lokasiBarang || "-"));
 }
+
+function tampilError(pesan) {
+    const elemen = document.getElementById("pesanError");
+    elemen.textContent = pesan;
+    elemen.style.display = "block";
+    document.getElementById("statusBarang").textContent = "-";
+    document.getElementById("namaBarang").textContent = "Detail Barang";
+    document.getElementById("deskripsiBarang").textContent = "-";
+    const tombol = document.getElementById("tombolAjukan");
+    tombol.style.opacity = "0.6";
+    tombol.style.pointerEvents = "none";
+}
+
+async function muatDetail() {
+    const id = new URLSearchParams(location.search).get("id");
+
+    if (!id || !/^\d+$/.test(id)) {
+        tampilError("Barang tidak ditemukan.");
+        return;
+    }
+
+    try {
+        const response = await fetch(API_BASE + "/donasi/" + id);
+        const hasil = await response.json();
+
+        if (!hasil.success) {
+            tampilError(hasil.message || "Barang tidak ditemukan.");
+            return;
+        }
+
+        const barang = hasil.data;
+
+        document.title = barang.nama_barang + " - Kindora";
+        document.getElementById("namaBarang").textContent = barang.nama_barang;
+        document.getElementById("kategoriBarang").textContent =
+            "Kategori: " + (barang.nama_kategori || "-");
+        document.getElementById("statusBarang").textContent =
+            LABEL_STATUS[barang.status_donasi] || barang.status_donasi;
+        document.getElementById("kondisiBarang").textContent =
+            LABEL_KONDISI[barang.kondisi_barang] || barang.kondisi_barang || "-";
+        document.getElementById("tanggalBarang").textContent =
+            new Date(barang.tanggal_dibuat).toLocaleDateString("id-ID", {
+                day: "numeric", month: "short", year: "numeric"
+            });
+        document.getElementById("deskripsiBarang").textContent =
+            barang.deskripsi_barang || "Tidak ada deskripsi.";
+        lokasiBarang = barang.lokasi_barang || "";
+        document.getElementById("lokasiBarang").textContent = lokasiBarang || "-";
+
+        if (barang.gambar_barang) {
+            const gambar = document.getElementById("gambarBarang");
+            gambar.src = barang.gambar_barang;
+            gambar.alt = barang.nama_barang;
+            gambar.style.display = "block";
+            gambar.onerror = () => {
+                gambar.style.display = "none";
+                document.getElementById("gambarFallback").style.display = "flex";
+            };
+            document.getElementById("gambarFallback").style.display = "none";
+        }
+
+        if (barang.pemilik) {
+            document.getElementById("namaDonatur").textContent =
+                barang.pemilik.nama_lengkap || "-";
+            document.getElementById("emailDonatur").textContent =
+                barang.pemilik.email || "-";
+        }
+
+        const tombol = document.getElementById("tombolAjukan");
+        if (barang.status_donasi === "tersedia") {
+            tombol.href = "ajukan%20barang.php?id=" + barang.id;
+        } else {
+            tombol.querySelector("span:last-child").textContent =
+                LABEL_STATUS[barang.status_donasi] || "Tidak Tersedia";
+            tombol.style.opacity = "0.6";
+            tombol.style.pointerEvents = "none";
+        }
+    } catch (e) {
+        tampilError("Gagal memuat detail barang. Periksa koneksi lalu muat ulang halaman.");
+    }
+}
+
+muatDetail();
 
 </script>
 

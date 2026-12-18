@@ -1,59 +1,3 @@
-
-<?php
-// Data contoh donasi sementara sebelum integrasi backend
-$donasi = [
-    [
-        "nama" => "Seragam Sekolah",
-        "kategori" => "Pakaian",
-        "kondisi" => "Baik",
-        "donatur" => "Siti Aisyah",
-        "lokasi" => "Semen, Kota Kediri",
-        "waktu" => "2 jam yang lalu",
-        "status" => "Menunggu Konfirmasi",
-        "gambar" => "../../assets/seragam2.jpg"
-    ],
-    [
-        "nama" => "Buku Pelajaran",
-        "kategori" => "Buku",
-        "kondisi" => "Baik",
-        "donatur" => "Budi Santoso",
-        "lokasi" => "Mojoroto Kota Kediri",
-        "waktu" => "5 jam yang lalu",
-        "status" => "Dalam proses",
-        "gambar" => "../../assets/buku2.png"
-    ],
-    [
-        "nama" => "Tas Ransel Anak",
-        "kategori" => "Tas",
-        "kondisi" => "Baik",
-        "donatur" => "Rina Lestari",
-        "lokasi" => "Ngampel Kota Kediri",
-        "waktu" => "8 jam yang lalu",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/tas-ransel2.avif"
-    ],
-    [
-        "nama" => "Sepatu Sekolah",
-        "kategori" => "Sepatu",
-        "kondisi" => "Cukup Baik",
-        "donatur" => "Andi Pratama",
-        "lokasi" => "Pagu Kab.Kediri",
-        "waktu" => "1 hari yang lalu",
-        "status" => "Sudah didonasikan",
-        "gambar" => "../../assets/sepatu2.jpg"
-    ]
-];
-
-$kategori = [
-    ["nama" => "Pakaian", "icon" => "👕"],
-    ["nama" => "Buku", "icon" => "📙"],
-    ["nama" => "Tas", "icon" => "🎒"],
-    ["nama" => "Sepatu", "icon" => "👟"],
-    ["nama" => "Peralatan Rumah", "icon" => "🏠"],
-    ["nama" => "Alat Sekolah", "icon" => "🎓"]
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -630,7 +574,7 @@ $kategori = [
 
     <!-- SAPAAN PENGGUNA -->
     <div class="greeting">
-        <h2>Halo, <?= htmlspecialchars($_SESSION['akun']['nama'] ?? 'Pengguna') ?>! 👋</h2>
+        <h2>Halo, <span id="greetingName">Pengguna</span>! 👋</h2>
         <p>Selamat datang kembali di Kindora.</p>
     </div>
 
@@ -688,20 +632,7 @@ $kategori = [
             </a>
         </div>
 
-        <div class="category-list">
-            <?php foreach ($kategori as $item): ?>
-                <a
-                    href="../menu katalog/katalog.php?kategori=<?= urlencode($item['nama']) ?>"
-                    class="category-item"
-                >
-                    <div class="category-icon">
-                        <?= $item['icon'] ?>
-                    </div>
-
-                    <span><?= htmlspecialchars($item['nama']) ?></span>
-                </a>
-            <?php endforeach; ?>
-        </div>
+        <div class="category-list" id="categoryList"></div>
     </section>
 
     <!-- DONASI TERBARU -->
@@ -713,100 +644,10 @@ $kategori = [
             </a>
         </div>
 
-        <div class="donation-grid" id="donationGrid">
+        <div class="donation-grid" id="donationGrid"></div>
 
-        
-        <?php foreach ($donasi as $item): ?>
-
-            <?php
-                $statusClass = "available";
-
-                if ($item['status'] === "Dalam proses") {
-                    $statusClass = "process";
-                } elseif ($item['status'] === "Sudah didonasikan") {
-                    $statusClass = "donated";
-                }
-            ?>
-
-            <article
-                class="donation-card"
-                data-name="<?= strtolower(htmlspecialchars($item['nama'])) ?>"
-                data-category="<?= strtolower(htmlspecialchars($item['kategori'])) ?>"
-            >
-
-                <!-- GAMBAR BARANG -->
-                <div class="product-image">
-                    <img
-                        src="<?= htmlspecialchars($item['gambar']) ?>"
-                        alt="<?= htmlspecialchars($item['nama']) ?>"
-                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                    >
-
-                    <div class="image-fallback" style="display:none;">
-                        📦
-                    </div>
-                </div>
-
-                <!-- INFORMASI BARANG -->
-                <div class="product-info">
-
-                    <!-- STATUS -->
-                    <span class="status <?= $statusClass ?>">
-                        <?= htmlspecialchars($item['status']) ?>
-                    </span>
-
-                    <!-- NAMA BARANG -->
-                    <h3>
-                        <?= htmlspecialchars($item['nama']) ?>
-                    </h3>
-
-                    <!-- KATEGORI -->
-                    <div class="product-detail">
-                        <span>🏷️</span>
-                        <strong>
-                            <?= htmlspecialchars($item['kategori']) ?>
-                        </strong>
-                    </div>
-
-                    <!-- KONDISI -->
-                    <div class="product-detail">
-                        <span>📋</span>
-                        Kondisi:
-                        <?= htmlspecialchars($item['kondisi']) ?>
-                    </div>
-
-                    <!-- DONATUR -->
-                    <div class="product-detail">
-                        <span>👤</span>
-                        Donatur:
-                        <?= htmlspecialchars($item['donatur']) ?>
-                    </div>
-
-                    <!-- LOKASI -->
-                    <div class="product-detail">
-                        <span>📍</span>
-                        <?= htmlspecialchars($item['lokasi']) ?>
-                    </div>
-
-                    <!-- WAKTU -->
-                    <div class="product-detail">
-                        <span>🕒</span>
-                        <?= htmlspecialchars($item['waktu']) ?>
-                    </div>
-
-                    
-
-                </div>
-
-            </article>
-
-        <?php endforeach; ?>
-
-
-        </div>
-
-        <p id="emptyMessage" style="display:none; text-align:center; padding:20px;">
-            Barang yang kamu cari tidak ditemukan.
+        <p id="emptyMessage" style="text-align:center; padding:20px;">
+            Memuat donasi terbaru...
         </p>
     </section>
 
@@ -855,6 +696,127 @@ $kategori = [
 </nav>
 
 <script>
+    const API_BASE = "https://kindora-tau.vercel.app/api";
+
+    const IKON_KATEGORI = {
+        "Pakaian": "👕",
+        "Buku": "📙",
+        "Tas": "🎒",
+        "Sepatu": "👟",
+        "Peralatan Rumah Tangga": "🏠"
+    };
+
+    const LABEL_KONDISI = {
+        "baru": "Baru",
+        "baik": "Baik",
+        "layak_pakai": "Layak Pakai"
+    };
+
+    function escapeHtml(teks) {
+        return String(teks ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    // Waktu relatif dari tanggal_dibuat, contoh: "2 jam yang lalu"
+    function waktuRelatif(tanggal) {
+        const selisih = Date.now() - new Date(tanggal).getTime();
+        const menit = Math.floor(selisih / 60000);
+        if (menit < 1) return "Baru saja";
+        if (menit < 60) return menit + " menit yang lalu";
+        const jam = Math.floor(menit / 60);
+        if (jam < 24) return jam + " jam yang lalu";
+        const hari = Math.floor(jam / 24);
+        if (hari < 30) return hari + " hari yang lalu";
+        const bulan = Math.floor(hari / 30);
+        return bulan + " bulan yang lalu";
+    }
+
+
+    // Nama pengguna dari data login yang tersimpan
+    function isiSapaan() {
+        try {
+            const user = JSON.parse(localStorage.getItem("kindora_user") || "null");
+            const nama = user && (user.nama_lengkap || user.nama || user.name);
+            if (nama) {
+                document.getElementById("greetingName").textContent = nama;
+            }
+        } catch (e) {
+            // Abaikan, sapaan tetap "Pengguna"
+        }
+    }
+
+    function renderKategori(kategori) {
+        const wadah = document.getElementById("categoryList");
+        wadah.innerHTML = kategori.map(item => `
+            <a href="../menu katalog/katalog.php?kategori=${encodeURIComponent(item.nama_kategori)}" class="category-item">
+                <div class="category-icon">${IKON_KATEGORI[item.nama_kategori] || "📦"}</div>
+                <span>${escapeHtml(item.nama_kategori)}</span>
+            </a>
+        `).join("");
+    }
+
+    function kartuDonasi(item) {
+        const nama = escapeHtml(item.nama_barang);
+        const kategori = escapeHtml(item.nama_kategori || "");
+        const gambar = item.gambar_barang
+            ? `<img src="${escapeHtml(item.gambar_barang)}" alt="${nama}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+            : "";
+        return `
+            <article class="donation-card" data-name="${nama.toLowerCase()}" data-category="${kategori.toLowerCase()}">
+              <a href="../menu katalog/detail barang.php?id=${item.id}" style="display:flex; gap:9px; width:100%; text-decoration:none; color:inherit;">
+                <div class="product-image">
+                    ${gambar}
+                    <div class="image-fallback" style="display:${item.gambar_barang ? "none" : "flex"};">📦</div>
+                </div>
+                <div class="product-info">
+                    <span class="status available">Tersedia</span>
+                    <h3>${nama}</h3>
+                    <div class="product-detail">
+                        <span>🏷️</span>
+                        <strong>${kategori}</strong>
+                    </div>
+                    <div class="product-detail">
+                        <span>📋</span>
+                        Kondisi: ${escapeHtml(LABEL_KONDISI[item.kondisi_barang] || item.kondisi_barang || "-")}
+                    </div>
+                    <div class="product-detail">
+                        <span>📍</span>
+                        ${escapeHtml(item.lokasi_barang || "-")}
+                    </div>
+                    <div class="product-detail">
+                        <span>🕒</span>
+                        ${waktuRelatif(item.tanggal_dibuat)}
+                    </div>
+                </div>
+              </a>
+            </article>
+        `;
+    }
+
+    async function muatBeranda() {
+        const grid = document.getElementById("donationGrid");
+        const kosong = document.getElementById("emptyMessage");
+        try {
+            const response = await fetch(API_BASE + "/beranda");
+            const hasil = await response.json();
+            if (!hasil.success) throw new Error(hasil.message || "Gagal memuat beranda");
+
+            renderKategori(hasil.data.kategori || []);
+
+            const donasi = hasil.data.donasi_terbaru || [];
+            grid.innerHTML = donasi.map(kartuDonasi).join("");
+            kosong.textContent = "Belum ada donasi tersedia.";
+            kosong.style.display = donasi.length === 0 ? "block" : "none";
+        } catch (e) {
+            kosong.textContent = "Gagal memuat data donasi. Periksa koneksi lalu muat ulang halaman.";
+            kosong.style.display = "block";
+        }
+    }
+
     // PENCARIAN BARANG DONASI
     function searchDonation() {
         const keyword = document
@@ -886,11 +848,11 @@ $kategori = [
         alert("Belum ada notifikasi baru.");
     }
 
-    // FILTER SEMENTARA BERDASARKAN KATEGORI
+    // FILTER BERDASARKAN KATEGORI
     function showFilter() {
         const pilihan = prompt(
             "Masukkan kategori:\n" +
-            "Pakaian, Buku, Tas, Sepatu, Peralatan Rumah, Alat Sekolah"
+            "Pakaian, Buku, Tas, Sepatu, Peralatan Rumah Tangga"
         );
 
         if (pilihan === null) return;
@@ -915,6 +877,9 @@ $kategori = [
 
         document.getElementById("searchInput").value = "";
     }
+
+    isiSapaan();
+    muatBeranda();
 </script>
 
 </body>

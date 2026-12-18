@@ -1,131 +1,3 @@
-
-<?php
-session_start();
-
-// ======================================
-// DATA BARANG DONASI
-// ======================================
-
-$daftarBarang = [
-    [
-        "nama" => "Tas Ransel Anak",
-        "kategori" => "Perlengkapan Sekolah",
-        "kondisi" => "Baik",
-        "stok" => "5 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/tas-ransel.jpg"
-    ],
-    [
-        "nama" => "Seragam Sekolah",
-        "kategori" => "Pakaian",
-        "kondisi" => "Baik",
-        "stok" => "10 set",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/seragam.png"
-    ],
-    [
-        "nama" => "Buku Pelajaran",
-        "kategori" => "Buku",
-        "kondisi" => "Baik",
-        "stok" => "15 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/buku.jpg"
-    ],
-    [
-        "nama" => "Sepatu Sekolah",
-        "kategori" => "Perlengkapan Sekolah",
-        "kondisi" => "Baik",
-        "stok" => "8 pasang",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/sepatu.jpg"
-    ],
-    [
-        "nama" => "Jaket Anak",
-        "kategori" => "Pakaian",
-        "kondisi" => "Baik",
-        "stok" => "6 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/jaket.webp"
-    ],
-    [
-        "nama" => "Boneka Teddy Bear",
-        "kategori" => "Mainan",
-        "kondisi" => "Baik",
-        "stok" => "4 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/boneka.jpg"
-    ]
-];
-
-// ======================================
-// MENGAMBIL ID BARANG DARI KATALOG
-// ======================================
-
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-if (!isset($daftarBarang[$id])) {
-    http_response_code(404);
-    exit("Barang tidak ditemukan. Silakan kembali ke katalog.");
-}
-
-$barang = $daftarBarang[$id];
-
-// ======================================
-// PROSES PENGAJUAN SEMENTARA
-// ======================================
-
-$pesan = "";
-$berhasil = false;
-
-$alasan = "";
-$nama = "";
-$telepon = "";
-$alamat = "";
-$kode_pos = "";
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    $alasan = trim($_POST["alasan"] ?? "");
-    $nama = trim($_POST["nama"] ?? "");
-    $telepon = trim($_POST["telepon"] ?? "");
-    $alamat = trim($_POST["alamat"] ?? "");
-    $kode_pos = trim($_POST["kode_pos"] ?? "");
-
-    if (
-        $alasan === "" ||
-        $nama === "" ||
-        $telepon === "" ||
-        $alamat === ""
-    ) {
-        $pesan = "Mohon lengkapi semua data yang wajib diisi.";
-    } elseif (mb_strlen($alasan) > 500) {
-        $pesan = "Alasan maksimal 500 karakter.";
-    } else {
-
-        $_SESSION["pengajuan"][] = [
-            "id_barang" => $id,
-            "nama_barang" => $barang["nama"],
-            "alasan" => $alasan,
-            "nama_penerima" => $nama,
-            "telepon" => $telepon,
-            "alamat" => $alamat,
-            "kode_pos" => $kode_pos,
-            "tanggal" => date("Y-m-d H:i:s"),
-            "status" => "Menunggu Persetujuan"
-        ];
-
-        $berhasil = true;
-        $pesan = "Pengajuan berhasil dikirim!";
-
-        $alasan = "";
-        $nama = "";
-        $telepon = "";
-        $alamat = "";
-        $kode_pos = "";
-    }
-}
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -612,13 +484,7 @@ body {
 
     <main class="content">
 
-        <?php if ($pesan !== ""): ?>
-
-            <div class="alert <?= $berhasil ? 'success' : 'error' ?>">
-                <?= htmlspecialchars($pesan) ?>
-            </div>
-
-        <?php endif; ?>
+        <div class="alert" id="pesanAlert" style="display:none;"></div>
 
         <!-- INFORMASI BARANG -->
 
@@ -626,38 +492,36 @@ body {
 
             <div class="product-image">
 
-                <img
-                    src="<?= htmlspecialchars($barang['gambar']) ?>"
-                    alt="<?= htmlspecialchars($barang['nama']) ?>"
-                >
+                <img id="gambarBarang" alt="Foto Barang" style="display:none;">
+                <div id="gambarFallback" style="height:100%; display:flex; align-items:center; justify-content:center; font-size:40px;">📦</div>
 
             </div>
 
             <div class="product-info">
 
-                <h2>
-                    <?= htmlspecialchars($barang['nama']) ?>
+                <h2 id="namaBarang">
+                    Memuat...
                 </h2>
 
-                <p>
-                    Kategori: <?= htmlspecialchars($barang['kategori']) ?>
+                <p id="kategoriBarang">
+                    Kategori: -
                 </p>
 
-                <p>
-                    Kondisi: <?= htmlspecialchars($barang['kondisi']) ?>
+                <p id="kondisiBarang">
+                    Kondisi: -
                 </p>
 
             </div>
 
-            <span class="status">
-                <?= htmlspecialchars($barang['status']) ?>
+            <span class="status" id="statusBarang">
+                Memuat...
             </span>
 
         </div>
 
         <!-- FORM PENGAJUAN -->
 
-        <form method="POST" action="ajukan%20barang.php?id=<?= $id ?>">
+        <form id="formPengajuan">
 
             <section class="form-section">
 
@@ -682,10 +546,10 @@ body {
                         maxlength="500"
                         placeholder="Ceritakan alasan Anda membutuhkan barang ini..."
                         required
-                    ><?= htmlspecialchars($alasan) ?></textarea>
+                    ></textarea>
 
                     <span class="char-count">
-                        <span id="charCount"><?= mb_strlen($alasan) ?></span>/500
+                        <span id="charCount">0</span>/500
                     </span>
 
                 </div>
@@ -722,8 +586,9 @@ body {
                         <input
                             type="text"
                             name="nama"
+                            id="namaPenerima"
+                            maxlength="100"
                             placeholder="Masukkan nama lengkap"
-                            value="<?= htmlspecialchars($nama) ?>"
                             required
                         >
 
@@ -746,8 +611,9 @@ body {
                         <input
                             type="tel"
                             name="telepon"
+                            id="nomorHp"
+                            maxlength="20"
                             placeholder="Masukkan nomor HP aktif"
-                            value="<?= htmlspecialchars($telepon) ?>"
                             required
                         >
 
@@ -769,9 +635,108 @@ body {
 
                         <textarea
                             name="alamat"
-                            placeholder="Masukkan alamat lengkap (RT/RW, Desa/Kelurahan, Kecamatan, Kabupaten/Kota)"
+                            id="alamatLengkap"
+                            maxlength="500"
+                            placeholder="Masukkan alamat lengkap (nama jalan, nomor rumah)"
                             required
-                        ><?= htmlspecialchars($alamat) ?></textarea>
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RT/RW -->
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <span>🏠</span>
+                    </div>
+
+                    <div class="input-content">
+
+                        <label>RT/RW</label>
+
+                        <input
+                            type="text"
+                            id="rtRw"
+                            maxlength="20"
+                            placeholder="Contoh: 003/005"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- DESA/KELURAHAN -->
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <span>🏘️</span>
+                    </div>
+
+                    <div class="input-content">
+
+                        <label>Desa/Kelurahan</label>
+
+                        <input
+                            type="text"
+                            id="desaKelurahan"
+                            maxlength="100"
+                            placeholder="Masukkan desa atau kelurahan"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- KECAMATAN -->
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <span>🗺️</span>
+                    </div>
+
+                    <div class="input-content">
+
+                        <label>Kecamatan</label>
+
+                        <input
+                            type="text"
+                            id="kecamatan"
+                            maxlength="100"
+                            placeholder="Masukkan kecamatan"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- KOTA/KABUPATEN -->
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <span>🏙️</span>
+                    </div>
+
+                    <div class="input-content">
+
+                        <label>Kota/Kabupaten</label>
+
+                        <input
+                            type="text"
+                            id="kotaKabupaten"
+                            maxlength="100"
+                            placeholder="Masukkan kota atau kabupaten"
+                            required
+                        >
 
                     </div>
 
@@ -792,10 +757,12 @@ body {
                         <input
                             type="text"
                             name="kode_pos"
+                            id="kodePos"
                             maxlength="5"
+                            pattern="[0-9]{5}"
                             inputmode="numeric"
-                            placeholder="Masukkan kode pos (opsional)"
-                            value="<?= htmlspecialchars($kode_pos) ?>"
+                            placeholder="Masukkan kode pos (5 angka)"
+                            required
                         >
 
                     </div>
@@ -806,7 +773,7 @@ body {
 
             <!-- TOMBOL KIRIM -->
 
-            <button type="submit" class="submit-button">
+            <button type="submit" class="submit-button" id="tombolKirim">
 
                 <span>➤</span>
 
@@ -868,20 +835,166 @@ body {
 
 <script>
 
-// NOTIFIKASI
+const API_BASE = "https://kindora-tau.vercel.app/api";
 
+const LABEL_KONDISI = {
+    "baru": "Baru",
+    "baik": "Baik",
+    "layak_pakai": "Layak Pakai"
+};
+
+const LABEL_STATUS = {
+    "tersedia": "Tersedia",
+    "dalam_proses": "Dalam Proses",
+    "sudah_didonasi": "Sudah Didonasikan"
+};
+
+const idBarang = new URLSearchParams(location.search).get("id");
+
+// NOTIFIKASI
 function showNotification() {
     alert("Belum ada notifikasi baru.");
 }
 
 // HITUNG KARAKTER ALASAN
-
 const alasan = document.getElementById("alasan");
 const charCount = document.getElementById("charCount");
 
 alasan.addEventListener("input", function() {
     charCount.textContent = this.value.length;
 });
+
+function tampilPesan(teks, berhasil) {
+    const alertBox = document.getElementById("pesanAlert");
+    alertBox.textContent = teks;
+    alertBox.className = "alert " + (berhasil ? "success" : "error");
+    alertBox.style.display = "block";
+    alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function matikanForm() {
+    const tombol = document.getElementById("tombolKirim");
+    tombol.disabled = true;
+    tombol.style.opacity = "0.6";
+}
+
+// Ringkasan barang yang diajukan, dari API detail barang
+async function muatBarang() {
+    if (!idBarang || !/^\d+$/.test(idBarang)) {
+        tampilPesan("Barang tidak ditemukan. Silakan kembali ke katalog.", false);
+        matikanForm();
+        return;
+    }
+
+    try {
+        const response = await fetch(API_BASE + "/donasi/" + idBarang);
+        const hasil = await response.json();
+
+        if (!hasil.success) {
+            tampilPesan(hasil.message || "Barang tidak ditemukan.", false);
+            matikanForm();
+            return;
+        }
+
+        const barang = hasil.data;
+        document.getElementById("namaBarang").textContent = barang.nama_barang;
+        document.getElementById("kategoriBarang").textContent =
+            "Kategori: " + (barang.nama_kategori || "-");
+        document.getElementById("kondisiBarang").textContent =
+            "Kondisi: " + (LABEL_KONDISI[barang.kondisi_barang] || barang.kondisi_barang || "-");
+        document.getElementById("statusBarang").textContent =
+            LABEL_STATUS[barang.status_donasi] || barang.status_donasi;
+
+        if (barang.gambar_barang) {
+            const gambar = document.getElementById("gambarBarang");
+            gambar.src = barang.gambar_barang;
+            gambar.alt = barang.nama_barang;
+            gambar.style.display = "block";
+            gambar.onerror = () => {
+                gambar.style.display = "none";
+                document.getElementById("gambarFallback").style.display = "flex";
+            };
+            document.getElementById("gambarFallback").style.display = "none";
+        }
+
+        if (barang.status_donasi !== "tersedia") {
+            tampilPesan("Barang ini sudah tidak tersedia untuk diajukan.", false);
+            matikanForm();
+        }
+    } catch (e) {
+        tampilPesan("Gagal memuat data barang. Periksa koneksi lalu muat ulang halaman.", false);
+        matikanForm();
+    }
+}
+
+// Kirim pengajuan ke backend, butuh login
+document.getElementById("formPengajuan").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const token = localStorage.getItem("kindora_token");
+    if (!token) {
+        tampilPesan("Silakan login terlebih dahulu untuk mengajukan barang.", false);
+        setTimeout(function () {
+            window.location.href = "../login/login.php";
+        }, 1500);
+        return;
+    }
+
+    const tombol = document.getElementById("tombolKirim");
+    const teksTombol = tombol.innerHTML;
+    tombol.disabled = true;
+    tombol.style.opacity = "0.6";
+    tombol.textContent = "Mengirim...";
+
+    try {
+        const response = await fetch(API_BASE + "/pengajuan", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+                id_donasi: Number(idBarang),
+                alasan: alasan.value.trim(),
+                nama_penerima: document.getElementById("namaPenerima").value.trim(),
+                nomor_hp: document.getElementById("nomorHp").value.trim(),
+                alamat_lengkap: document.getElementById("alamatLengkap").value.trim(),
+                rt_rw: document.getElementById("rtRw").value.trim(),
+                desa_kelurahan: document.getElementById("desaKelurahan").value.trim(),
+                kecamatan: document.getElementById("kecamatan").value.trim(),
+                kota_kabupaten: document.getElementById("kotaKabupaten").value.trim(),
+                kode_pos: document.getElementById("kodePos").value.trim()
+            })
+        });
+
+        const hasil = await response.json();
+
+        if (!response.ok) {
+            const detail = hasil.errors
+                ? hasil.errors.map(function (e) { return e.message; }).join(" ")
+                : hasil.message;
+            tampilPesan(detail || "Pengajuan gagal dikirim.", false);
+            tombol.disabled = false;
+            tombol.style.opacity = "";
+            tombol.innerHTML = teksTombol;
+            return;
+        }
+
+        tampilPesan("Pengajuan berhasil dikirim! Status pengajuan: Menunggu Respons.", true);
+        this.reset();
+        charCount.textContent = "0";
+        setTimeout(function () {
+            window.location.href = "katalog.php";
+        }, 2000);
+    } catch (e) {
+        tampilPesan("Tidak bisa terhubung ke backend. Periksa koneksi lalu coba lagi.", false);
+        tombol.disabled = false;
+        tombol.style.opacity = "";
+        tombol.innerHTML = teksTombol;
+    }
+});
+
+muatBarang();
 
 </script>
 

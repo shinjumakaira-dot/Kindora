@@ -1,72 +1,3 @@
-
-<?php
-// Data contoh katalog Kindora (sementara sebelum integrasi backend)
-$barang = [
-    [
-        "nama" => "Tas Ransel Anak",
-        "kategori" => "Perlengkapan Sekolah",
-        "lokasi" => "Ngampel Kota Kediri",
-        "stok" => "5 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/tas-ransel.jpg",
-        "tanggal" => "2026-11-18"
-    ],
-    [
-        "nama" => "Seragam Sekolah",
-        "kategori" => "Pakaian",
-        "lokasi" => "Semen Kota Kediri",
-        "stok" => "10 set",
-        "status" => "Menunggu Konfirmasi",
-        "gambar" => "../../assets/seragam.png",
-        "tanggal" => "2026-11-17"
-    ],
-    [
-        "nama" => "Buku Pelajaran",
-        "kategori" => "Buku",
-        "lokasi" => "Mojoroto Kota Kediri",
-        "stok" => "15 pcs",
-        "status" => "Dalam Proses",
-        "gambar" => "../../assets/buku.jpg",
-        "tanggal" => "2026-11-16"
-    ],
-    [
-        "nama" => "Sepatu Sekolah",
-        "kategori" => "Perlengkapan Sekolah",
-        "lokasi" => "Pagu Kab.Kediri",
-        "stok" => "8 pasang",
-        "status" => "Sudah Dipesan",
-        "gambar" => "../../assets/sepatu.jpg",
-        "tanggal" => "2026-11-15"
-    ],
-    [
-        "nama" => "Jaket Anak",
-        "kategori" => "Pakaian",
-        "lokasi" => "Banjarmlati Kota Kediri",
-        "stok" => "6 pcs",
-        "status" => "Habis",
-        "gambar" => "../../assets/jaket.webp",
-        "tanggal" => "2026-11-14"
-    ],
-    [
-        "nama" => "Boneka Teddy Bear",
-        "kategori" => "Mainan",
-        "lokasi" => "Wates Kab.Kediri",
-        "stok" => "4 pcs",
-        "status" => "Tersedia",
-        "gambar" => "../../assets/boneka.jpg",
-        "tanggal" => "2026-11-13"
-    ]
-];
-
-$kategori = [
-    "Semua",
-    "Pakaian",
-    "Buku",
-    "Perlengkapan Sekolah",
-    "Mainan"
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -523,21 +454,7 @@ body {
     <!-- CATEGORY -->
     <div class="category-wrapper">
 
-        <div class="category-list">
-
-            <?php foreach($kategori as $index => $item): ?>
-
-                <button
-                    type="button"
-                    class="category-btn <?= $index === 0 ? 'active' : '' ?>"
-                    onclick="filterCategory(this, <?= htmlspecialchars(json_encode($item), ENT_QUOTES, 'UTF-8') ?>)"
-                >
-                    <?= htmlspecialchars($item) ?>
-                </button>
-
-            <?php endforeach; ?>
-
-        </div>
+        <div class="category-list" id="categoryList"></div>
 
     </div>
 
@@ -561,80 +478,8 @@ body {
     <!-- DAFTAR BARANG -->
     <section class="product-grid" id="productGrid">
 
-        <?php foreach($barang as $index => $item): ?>
-
-            <article
-                class="product-card"
-                data-name="<?= htmlspecialchars(strtolower($item['nama']), ENT_QUOTES, 'UTF-8') ?>"
-                data-category="<?= htmlspecialchars($item['kategori'], ENT_QUOTES, 'UTF-8') ?>"
-                data-date="<?= htmlspecialchars($item['tanggal'], ENT_QUOTES, 'UTF-8') ?>"
-            >
-
-                <!-- BAGIAN BARANG DIKLIK UNTUK MEMBUKA DETAIL -->
-                <a
-                    class="product-link"
-                    href="detail barang.php?id=<?= $index ?>"
-                >
-
-                    <div class="image-wrapper">
-
-                        <img
-                            src="<?= htmlspecialchars($item['gambar'], ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars($item['nama'], ENT_QUOTES, 'UTF-8') ?>"
-                            onerror="this.style.display='none'"
-                        >
-
-                        <span class="status">
-                            <?php
-                            if ($item['status'] == 'Tersedia') {
-                                echo '✓ ';
-                            } elseif ($item['status'] == 'Menunggu Konfirmasi') {
-                                echo '◷ ';
-                            } elseif ($item['status'] == 'Dalam Proses') {
-                                echo '⟳ ';
-                            } elseif ($item['status'] == 'Sudah Dipesan') {
-                                echo '🔖 ';
-                            } elseif ($item['status'] == 'Habis') {
-                                echo '✕ ';
-                            }
-                            ?>
-
-                            <?= htmlspecialchars($item['status']) ?>
-                        </span>
-                        
-                    </div>
-
-                    <h3 class="product-name">
-                        <?= htmlspecialchars($item['nama']) ?>
-                    </h3>
-
-                    <div class="product-detail">
-                        <span class="detail-icon">📍</span>
-                        <span><?= htmlspecialchars($item['lokasi']) ?></span>
-                    </div>
-
-                    <div class="product-detail">
-                        <span class="detail-icon">📦</span>
-                        <span>Stok: <?= htmlspecialchars($item['stok']) ?></span>
-                    </div>
-
-                </a>
-
-                <!-- TOMBOL AJUKAN -->
-                <a
-                    href="ajukan%20barang.php?id=<?= $index ?>"
-                    class="apply-btn"
-                >
-                    <span>➤</span>
-                    Ajukan
-                </a>
-
-            </article>
-
-        <?php endforeach; ?>
-
-        <p class="empty-message" id="emptyMessage">
-            Barang donasi tidak ditemukan.
+        <p class="empty-message" id="emptyMessage" style="display:block;">
+            Memuat katalog...
         </p>
 
     </section>
@@ -673,45 +518,106 @@ body {
 
 <script>
 
-// KATEGORI AKTIF
-let selectedCategory = "Semua";
+const API_BASE = "https://kindora-tau.vercel.app/api";
 
-// PENCARIAN BARANG
+const LABEL_KONDISI = {
+    "baru": "Baru",
+    "baik": "Baik",
+    "layak_pakai": "Layak Pakai"
+};
+
+// Keadaan filter saat ini
+let kategoriTerpilih = null; // null = Semua
+let daftarKategori = [];
+let timerCari = null;
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function kartuBarang(item) {
+    const nama = escapeHtml(item.nama_barang);
+    const gambar = item.gambar_barang
+        ? `<img src="${escapeHtml(item.gambar_barang)}" alt="${nama}" onerror="this.style.display='none'">`
+        : "";
+    return `
+        <article class="product-card">
+            <a class="product-link" href="detail barang.php?id=${item.id}">
+                <div class="image-wrapper">
+                    ${gambar}
+                    <span class="status">✓ Tersedia</span>
+                </div>
+                <h3 class="product-name">${nama}</h3>
+                <div class="product-detail">
+                    <span class="detail-icon">🏷️</span>
+                    <span>${escapeHtml(item.nama_kategori || "-")}</span>
+                </div>
+                <div class="product-detail">
+                    <span class="detail-icon">📍</span>
+                    <span>${escapeHtml(item.lokasi_barang || "-")}</span>
+                </div>
+                <div class="product-detail">
+                    <span class="detail-icon">📦</span>
+                    <span>Kondisi: ${escapeHtml(LABEL_KONDISI[item.kondisi_barang] || item.kondisi_barang || "-")}</span>
+                </div>
+            </a>
+            <a href="ajukan%20barang.php?id=${item.id}" class="apply-btn">
+                <span>➤</span>
+                Ajukan
+            </a>
+        </article>
+    `;
+}
+
+// Muat daftar barang dari API sesuai pencarian, kategori, dan urutan
+async function muatBarang() {
+    const grid = document.getElementById("productGrid");
+    const kosong = document.getElementById("emptyMessage");
+    const kataKunci = document.getElementById("searchInput").value.trim();
+    const urutan = document.getElementById("sortSelect").value;
+
+    const params = new URLSearchParams();
+    if (kataKunci) params.set("q", kataKunci);
+    if (kategoriTerpilih !== null) params.set("kategori_id", kategoriTerpilih);
+    // Urutan nama tidak ada di API, diurutkan di sini setelah data diambil
+    params.set("sort", urutan === "terlama" ? "terlama" : "terbaru");
+    params.set("limit", "100");
+
+    try {
+        const response = await fetch(API_BASE + "/donasi?" + params.toString());
+        const hasil = await response.json();
+        if (!hasil.success) throw new Error(hasil.message || "Gagal memuat katalog");
+
+        let barang = hasil.data || [];
+        if (urutan === "nama") {
+            barang = barang.slice().sort((a, b) =>
+                a.nama_barang.localeCompare(b.nama_barang));
+        }
+
+        grid.querySelectorAll(".product-card").forEach(kartu => kartu.remove());
+        kosong.insertAdjacentHTML("beforebegin", barang.map(kartuBarang).join(""));
+        kosong.textContent = "Barang donasi tidak ditemukan.";
+        kosong.style.display = barang.length === 0 ? "block" : "none";
+    } catch (e) {
+        kosong.textContent = "Gagal memuat katalog. Periksa koneksi lalu muat ulang halaman.";
+        kosong.style.display = "block";
+    }
+}
+
+// PENCARIAN BARANG, tunggu sebentar setelah berhenti mengetik
 function filterProducts() {
-
-    const keyword = document
-        .getElementById("searchInput")
-        .value.toLowerCase()
-        .trim();
-
-    const cards = document.querySelectorAll(".product-card");
-
-    let count = 0;
-
-    cards.forEach(card => {
-
-        const matchName = card.dataset.name.includes(keyword);
-
-        const matchCategory =
-            selectedCategory === "Semua" ||
-            card.dataset.category === selectedCategory;
-
-        const visible = matchName && matchCategory;
-
-        card.style.display = visible ? "" : "none";
-
-        if (visible) count++;
-
-    });
-
-    document.getElementById("emptyMessage").style.display =
-        count === 0 ? "block" : "none";
+    clearTimeout(timerCari);
+    timerCari = setTimeout(muatBarang, 400);
 }
 
 // FILTER KATEGORI
-function filterCategory(button, category) {
-
-    selectedCategory = category;
+function filterCategory(button, kategoriId) {
+    kategoriTerpilih = kategoriId;
 
     document.querySelectorAll(".category-btn").forEach(btn => {
         btn.classList.remove("active");
@@ -719,51 +625,47 @@ function filterCategory(button, category) {
 
     button.classList.add("active");
 
-    filterProducts();
+    muatBarang();
 }
 
 // SORTING BARANG
 function sortProducts() {
+    muatBarang();
+}
 
-    const grid = document.getElementById("productGrid");
+// Tombol kategori dari API, plus pilihan awal dari ?kategori= di URL
+async function muatKategori() {
+    const wadah = document.getElementById("categoryList");
+    try {
+        const response = await fetch(API_BASE + "/kategori");
+        const hasil = await response.json();
+        if (!hasil.success) throw new Error(hasil.message || "Gagal memuat kategori");
+        daftarKategori = hasil.data || [];
+    } catch (e) {
+        daftarKategori = [];
+    }
 
-    const cards = Array.from(
-        grid.querySelectorAll(".product-card")
-    );
+    const dariUrl = new URLSearchParams(location.search).get("kategori");
+    const cocok = daftarKategori.find(k =>
+        dariUrl && k.nama_kategori.toLowerCase() === dariUrl.toLowerCase());
+    kategoriTerpilih = cocok ? cocok.id : null;
 
-    const sortValue = document.getElementById("sortSelect").value;
-
-    cards.sort((a, b) => {
-
-        if (sortValue === "terbaru") {
-            return b.dataset.date.localeCompare(a.dataset.date);
-        }
-
-        if (sortValue === "terlama") {
-            return a.dataset.date.localeCompare(b.dataset.date);
-        }
-
-        if (sortValue === "nama") {
-            return a.dataset.name.localeCompare(b.dataset.name);
-        }
-
-        return 0;
-
-    });
-
-    const emptyMessage = document.getElementById("emptyMessage");
-
-    cards.forEach(card => {
-        grid.insertBefore(card, emptyMessage);
-    });
-
-    filterProducts();
+    const tombol = [{ id: null, nama_kategori: "Semua" }, ...daftarKategori];
+    wadah.innerHTML = tombol.map(item => `
+        <button type="button"
+            class="category-btn ${item.id === kategoriTerpilih ? "active" : ""}"
+            onclick="filterCategory(this, ${item.id === null ? "null" : item.id})">
+            ${escapeHtml(item.nama_kategori)}
+        </button>
+    `).join("");
 }
 
 // NOTIFIKASI
 function showNotification() {
     alert("Belum ada notifikasi baru.");
 }
+
+muatKategori().then(muatBarang);
 
 </script>
 
