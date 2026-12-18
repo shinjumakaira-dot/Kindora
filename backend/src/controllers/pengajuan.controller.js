@@ -1,5 +1,26 @@
 const Donation = require('../models/donation.model');
 const DonationRequest = require('../models/donation-request.model');
+const { Conversation, Message } = require('../models/chat.model');
+
+// Setelah pengajuan terkirim, buka percakapan dengan donatur dan kirim
+// pesan pembuka otomatis. Kegagalan di sini tidak menggagalkan pengajuan.
+const kirimPesanOtomatis = async (idPemohon, donation, alasan) => {
+    try {
+        let percakapan = await Conversation.findByParticipants(idPemohon, donation.id_donatur);
+
+        if (!percakapan) {
+            percakapan = await Conversation.create(idPemohon, donation.id_donatur);
+        }
+
+        await Message.create({
+            id_percakapan: percakapan.id,
+            id_pengirim: idPemohon,
+            isi_pesan: `Halo, saya baru saja mengajukan barang "${donation.nama_barang}". Alasan saya: ${alasan}`
+        });
+    } catch (error) {
+        console.error('Gagal mengirim pesan otomatis:', error);
+    }
+};
 
 // POST /api/pengajuan
 exports.createPengajuan = async (req, res) => {
@@ -40,6 +61,8 @@ exports.createPengajuan = async (req, res) => {
             kota_kabupaten: req.body.kota_kabupaten,
             kode_pos: req.body.kode_pos
         });
+
+        await kirimPesanOtomatis(req.user.id, donation, req.body.alasan);
 
         return res.status(201).json({
             success: true,
