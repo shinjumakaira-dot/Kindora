@@ -608,7 +608,7 @@
             message.classList.add("show", "success");
 
             setTimeout(function () {
-                window.location.href = "dashboard.php";
+                window.location.href = "../menu beranda/beranda.php";
             }, 1000);
         } catch (error) {
             message.textContent = "Tidak bisa terhubung ke backend. Pastikan server backend jalan di localhost:3000.";
