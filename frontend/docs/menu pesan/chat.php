@@ -1,211 +1,3 @@
-
-<?php
-session_start();
-
-// ======================================
-// DATA PERCAKAPAN KINDORA
-// ======================================
-
-$percakapan = [
-    1 => [
-        "nama" => "Siti Aisyah",
-        "peran" => "Penerima",
-        "avatar" => "👩🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Halo, apakah barang donasi yang diajukan masih tersedia?",
-                "waktu" => "10:15",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Halo, iya masih tersedia. Silakan ditunggu proses persetujuannya ya.",
-                "waktu" => "10:20",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Terima kasih banyak atas bantuannya!",
-                "waktu" => "10:24",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    2 => [
-        "nama" => "Budi Santoso",
-        "peran" => "Donatur",
-        "avatar" => "👨🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Selamat pagi, saya ingin memberikan beberapa barang donasi.",
-                "waktu" => "09:00",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Baik, barang apa yang ingin didonasikan?",
-                "waktu" => "09:05",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Baik, saya kirim sekarang ya.",
-                "waktu" => "09:12",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    3 => [
-        "nama" => "Rina Lestari",
-        "peran" => "Penerima",
-        "avatar" => "👩🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Barang yang diajukan sudah saya terima.",
-                "waktu" => "14:10",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Semoga barangnya bermanfaat ya.",
-                "waktu" => "14:15",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Barangnya sudah sampai, terima kasih banyak!",
-                "waktu" => "14:20",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    4 => [
-        "nama" => "Andi Pratama",
-        "peran" => "Donatur",
-        "avatar" => "👨🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Apakah pengajuan donasi saya sudah diperiksa?",
-                "waktu" => "13:00",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Baik, kami akan segera memeriksanya.",
-                "waktu" => "13:10",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Oke, nanti saya cek kembali.",
-                "waktu" => "13:15",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    5 => [
-        "nama" => "Dewi Anggraini",
-        "peran" => "Penerima",
-        "avatar" => "👩🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Saya ingin mengucapkan terima kasih atas donasinya.",
-                "waktu" => "15:00",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Sama-sama, semoga bermanfaat.",
-                "waktu" => "15:05",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Terima kasih atas donasinya 🙏",
-                "waktu" => "15:10",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    6 => [
-        "nama" => "Rudi Hermawan",
-        "peran" => "Donatur",
-        "avatar" => "👨🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Barang donasi sudah saya serahkan.",
-                "waktu" => "11:00",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Baik, terima kasih atas donasinya.",
-                "waktu" => "11:05",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Baik, sama-sama.",
-                "waktu" => "11:10",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ],
-    7 => [
-        "nama" => "Nina Sari",
-        "peran" => "Penerima",
-        "avatar" => "👩🏻",
-        "pesan_awal" => [
-            [
-                "isi" => "Apakah barang donasinya sudah dikirim?",
-                "waktu" => "10:00",
-                "pengirim" => "mereka"
-            ],
-            [
-                "isi" => "Iya, barang sudah dikirim. Silakan ditunggu.",
-                "waktu" => "10:10",
-                "pengirim" => "saya"
-            ],
-            [
-                "isi" => "Barangnya sudah saya terima dengan baik.",
-                "waktu" => "10:20",
-                "pengirim" => "mereka"
-            ]
-        ]
-    ]
-];
-
-// ======================================
-// MENGAMBIL ID PERCAKAPAN
-// ======================================
-
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-if (!isset($percakapan[$id])) {
-    header("Location: pesan.php");
-    exit;
-}
-
-$data = $percakapan[$id];
-
-// ======================================
-// MENYIMPAN PESAN KE SESSION
-// ======================================
-
-if (!isset($_SESSION['chat_kindora'])) {
-    $_SESSION['chat_kindora'] = [];
-}
-
-if (!isset($_SESSION['chat_kindora'][$id])) {
-    $_SESSION['chat_kindora'][$id] = $data['pesan_awal'];
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $pesan = trim($_POST['pesan'] ?? '');
-
-    if ($pesan !== '') {
-        $_SESSION['chat_kindora'][$id][] = [
-            "isi" => $pesan,
-            "waktu" => date("H:i"),
-            "pengirim" => "saya"
-        ];
-    }
-
-    header("Location: chat.php?id=" . $id);
-    exit;
-}
-
-$daftarPesan = $_SESSION['chat_kindora'][$id];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -385,50 +177,24 @@ $daftarPesan = $_SESSION['chat_kindora'][$id];
 
         <a href="pesan.php" class="back">‹</a>
 
-        <div class="avatar">
-            <?= htmlspecialchars($data['avatar']) ?>
-        </div>
+        <div class="avatar">👤</div>
 
         <div class="header-info">
-            <h3><?= htmlspecialchars($data['nama']) ?></h3>
-            <p><?= htmlspecialchars($data['peran']) ?></p>
+            <h3 id="namaLawan">Percakapan</h3>
+            <p>Kindora</p>
         </div>
 
     </div>
 
     <!-- ISI CHAT -->
     <div class="chat-area" id="chatArea">
-
-        <div class="tanggal">
-            <span>Hari ini</span>
-        </div>
-
-        <?php foreach ($daftarPesan as $item): ?>
-
-            <div class="pesan <?= htmlspecialchars($item['pengirim']) ?>">
-
-                <div class="bubble">
-
-                    <?= nl2br(htmlspecialchars($item['isi'])) ?>
-
-                    <span class="waktu">
-                        <?= htmlspecialchars($item['waktu']) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-        <?php endforeach; ?>
-
+        <p id="pesanStatus">Memuat pesan...</p>
     </div>
-
-    <!-- FORM KIRIM PESAN -->
-    <form method="POST" class="input-area">
+    <form id="formChat" class="input-area">
 
         <input
             type="text"
-            name="pesan"
+            name="pesan" id="inputPesan"
             placeholder="Ketik pesan..."
             autocomplete="off"
             required
@@ -443,9 +209,147 @@ $daftarPesan = $_SESSION['chat_kindora'][$id];
 </div>
 
 <script>
-    // Otomatis arahkan tampilan ke pesan paling bawah
-    const chatArea = document.getElementById("chatArea");
-    chatArea.scrollTop = chatArea.scrollHeight;
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+const parameter = new URLSearchParams(window.location.search);
+const idPercakapan = parameter.get("id");
+const namaLawan = parameter.get("nama");
+if (namaLawan) {
+    document.getElementById("namaLawan").textContent = namaLawan;
+}
+
+let idSaya = null;
+try {
+    const tersimpan = JSON.parse(localStorage.getItem("kindora_user") || "null");
+    if (tersimpan) idSaya = tersimpan.id;
+} catch (error) { /* abaikan */ }
+
+let jumlahPesanTerakhir = -1;
+
+function formatJam(tanggal) {
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "";
+    return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+}
+
+function gelembungPesan(item) {
+    const pengirim = item.id_pengirim === idSaya ? "saya" : "mereka";
+    return `
+        <div class="pesan ${pengirim}">
+            <div class="bubble">
+                ${escapeHtml(item.isi_pesan).replaceAll("\n", "<br>")}
+                <span class="waktu">${formatJam(item.tanggal_kirim)}</span>
+            </div>
+        </div>
+    `;
+}
+
+async function muatPesan(gulirKeBawah) {
+    const area = document.getElementById("chatArea");
+    const status = document.getElementById("pesanStatus");
+
+    if (!idPercakapan) {
+        if (status) status.textContent = "Percakapan tidak ditemukan.";
+        return;
+    }
+    if (!ambilToken()) {
+        if (status) status.innerHTML = "Silakan login dulu untuk melihat halaman ini. <a href='../login/login.php'>Ke halaman login</a>";
+        return;
+    }
+
+    try {
+        const { response, result } = await apiFetch(`/chat/percakapan/${idPercakapan}/pesan?limit=50`);
+        if (!response.ok || !result.success) {
+            if (status) status.textContent = pesanError(result);
+            return;
+        }
+        const daftar = (result.data || []).slice().reverse();
+        if (daftar.length === jumlahPesanTerakhir && !gulirKeBawah) return;
+        jumlahPesanTerakhir = daftar.length;
+
+        area.innerHTML = daftar.length
+            ? daftar.map(gelembungPesan).join("")
+            : '<p id="pesanStatus">Belum ada pesan. Mulai percakapan dengan mengirim pesan.</p>';
+        area.scrollTop = area.scrollHeight;
+    } catch (error) {
+        if (status) status.textContent = "Tidak bisa terhubung ke backend. Coba lagi nanti.";
+    }
+}
+
+document.getElementById("formChat").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const input = document.getElementById("inputPesan");
+    const isi = input.value.trim();
+    if (!isi || !idPercakapan) return;
+
+    if (!ambilToken()) {
+        alert("Silakan login dulu untuk mengirim pesan.");
+        window.location.href = "../login/login.php";
+        return;
+    }
+
+    input.disabled = true;
+    try {
+        const { response, result } = await apiFetch(`/chat/percakapan/${idPercakapan}/pesan`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ isi_pesan: isi })
+        });
+        if (!response.ok || !result.success) {
+            alert(pesanError(result));
+        } else {
+            input.value = "";
+            jumlahPesanTerakhir = -1;
+            await muatPesan(true);
+        }
+    } catch (error) {
+        alert("Tidak bisa terhubung ke backend. Coba lagi nanti.");
+    }
+    input.disabled = false;
+    input.focus();
+});
+
+muatPesan(true);
+setInterval(() => muatPesan(false), 5000);
 </script>
 
 </body>

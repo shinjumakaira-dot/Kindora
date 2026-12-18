@@ -1,55 +1,3 @@
-
-<?php
-session_start();
-
-// DATA AWAL PROFIL
-if (!isset($_SESSION['akun'])) {
-    $_SESSION['akun'] = [
-        'nama' => 'Siti Aisyah',
-        'username' => 'siti_aisyah',
-        'email' => 'sitiaisyah@gmail.com',
-        'telepon' => '0812 3456 7890',
-        'tanggal_lahir' => '',
-        'alamat' => ''
-    ];
-}
-
-$akun = $_SESSION['akun'];
-$error = '';
-
-// PROSES SIMPAN
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $nama = trim($_POST['nama'] ?? '');
-    $username = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $telepon = trim($_POST['telepon'] ?? '');
-    $tanggal = $_POST['tanggal_lahir'] ?? '';
-    $alamat = trim($_POST['alamat'] ?? '');
-
-    if ($nama === '' || $email === '' || $telepon === '') {
-        $error = 'Nama, email, dan nomor telepon wajib diisi.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Format email tidak valid.';
-    } else {
-
-        $_SESSION['akun'] = [
-            'nama' => $nama,
-            'username' => $username,
-            'email' => $email,
-            'telepon' => $telepon,
-            'tanggal_lahir' => $tanggal,
-            'alamat' => $alamat
-        ];
-
-        header("Location: ubah informasi akun.php?berhasil=1");
-        exit;
-    }
-}
-
-$akun = $_SESSION['akun'];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -254,19 +202,9 @@ body {
             agar data profil selalu sesuai.
         </p>
 
-        <?php if (isset($_GET['berhasil'])): ?>
-            <div class="message">
-                Informasi akun berhasil diperbarui!
-            </div>
-        <?php endif; ?>
+        <div id="pesanUbahInfo"></div>
 
-        <?php if ($error): ?>
-            <div class="error">
-                <?= htmlspecialchars($error) ?>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST">
+        <form id="formUbahInfo">
 
             <section class="form-card">
 
@@ -284,46 +222,12 @@ body {
 
                 <div class="form-group">
                     <label>Nama Lengkap</label>
-                    <input type="text"
-                           name="nama"
-                           value="<?= htmlspecialchars($akun['nama']) ?>"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Username</label>
-                    <input type="text"
-                           name="username"
-                           value="<?= htmlspecialchars($akun['username']) ?>">
+                    <input type="text" name="nama" id="inputNama" required>
                 </div>
 
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email"
-                           name="email"
-                           value="<?= htmlspecialchars($akun['email']) ?>"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Nomor Telepon</label>
-                    <input type="tel"
-                           name="telepon"
-                           value="<?= htmlspecialchars($akun['telepon']) ?>"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Tanggal Lahir</label>
-                    <input type="date"
-                           name="tanggal_lahir"
-                           value="<?= htmlspecialchars($akun['tanggal_lahir']) ?>">
-                </div>
-
-                <div class="form-group">
-                    <label>Alamat Lengkap</label>
-                    <textarea name="alamat"
-                              placeholder="Masukkan alamat lengkap"><?= htmlspecialchars($akun['alamat']) ?></textarea>
+                    <input type="email" name="email" id="inputEmail" required>
                 </div>
 
                 <button type="submit" class="btn">
@@ -337,6 +241,117 @@ body {
     </main>
 
 </div>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+function tampilPesan(teks, berhasil) {
+    const wadah = document.getElementById("pesanUbahInfo");
+    wadah.className = berhasil ? "message" : "error";
+    wadah.textContent = teks;
+}
+
+async function muatInfoAkun() {
+    if (!ambilToken()) {
+        tampilPesan("Silakan login dulu untuk mengubah informasi akun.", false);
+        return;
+    }
+    try {
+        const { response, result } = await apiFetch("/user");
+        if (response.ok && result.success && result.data) {
+            document.getElementById("inputNama").value = result.data.nama_lengkap || "";
+            document.getElementById("inputEmail").value = result.data.email || "";
+        } else {
+            tampilPesan(pesanError(result), false);
+        }
+    } catch (error) {
+        tampilPesan("Tidak bisa terhubung ke backend. Coba lagi nanti.", false);
+    }
+}
+
+document.getElementById("formUbahInfo").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (!ambilToken()) {
+        alert("Silakan login dulu untuk mengubah informasi akun.");
+        window.location.href = "../login/login.php";
+        return;
+    }
+
+    const nama = document.getElementById("inputNama").value.trim();
+    const email = document.getElementById("inputEmail").value.trim();
+    const tombol = this.querySelector(".btn");
+    tombol.disabled = true;
+    tombol.textContent = "Menyimpan...";
+
+    try {
+        const { response, result } = await apiFetch("/user", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nama_lengkap: nama, email: email })
+        });
+
+        if (!response.ok || !result.success) {
+            tampilPesan(pesanError(result), false);
+        } else {
+            tampilPesan("Informasi akun berhasil diperbarui!", true);
+            try {
+                const tersimpan = JSON.parse(localStorage.getItem("kindora_user") || "{}");
+                tersimpan.nama_lengkap = nama;
+                tersimpan.email = email;
+                localStorage.setItem("kindora_user", JSON.stringify(tersimpan));
+            } catch (error) { /* abaikan */ }
+        }
+    } catch (error) {
+        tampilPesan("Tidak bisa terhubung ke backend. Coba lagi nanti.", false);
+    }
+
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Perubahan";
+});
+
+muatInfoAkun();
+
+</script>
 
 </body>
 </html>

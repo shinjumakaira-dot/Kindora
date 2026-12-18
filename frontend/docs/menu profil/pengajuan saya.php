@@ -1,11 +1,3 @@
-
-<?php
-session_start();
-
-// AMBIL DATA PENGAJUAN DARI SESSION
-$pengajuan = $_SESSION["pengajuan"] ?? [];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -337,84 +329,9 @@ body {
             Pantau barang donasi yang sudah Anda ajukan beserta statusnya.
         </p>
 
-        <?php if (empty($pengajuan)): ?>
-
-            <div class="empty-box">
-
-                <div class="empty-icon">📦</div>
-
-                <h3>Belum Ada Pengajuan</h3>
-
-                <p>
-                    Anda belum mengajukan barang donasi.
-                    Silakan kunjungi katalog untuk memilih barang
-                    yang ingin diajukan.
-                </p>
-
-            </div>
-
-        <?php else: ?>
-
-            <?php foreach (array_reverse($pengajuan) as $item): ?>
-
-                <article class="pengajuan-card">
-
-                    <div class="card-header">
-
-                        <h3>
-                            <?= htmlspecialchars($item["nama_barang"] ?? "Barang Donasi") ?>
-                        </h3>
-
-                        <span class="status">
-                            <?= htmlspecialchars($item["status"] ?? "Menunggu Persetujuan") ?>
-                        </span>
-
-                    </div>
-
-                    <div class="detail-row">
-                        <strong>Nama Penerima:</strong><br>
-                        <?= htmlspecialchars($item["nama_penerima"] ?? "-") ?>
-                    </div>
-
-                    <div class="detail-row">
-                        <strong>Nomor Telepon:</strong><br>
-                        <?= htmlspecialchars($item["telepon"] ?? "-") ?>
-                    </div>
-
-                    <div class="detail-row">
-                        <strong>Alamat:</strong><br>
-                        <?= htmlspecialchars($item["alamat"] ?? "-") ?>
-                    </div>
-
-                    <div class="detail-row">
-                        <strong>Kode Pos:</strong><br>
-                        <?= htmlspecialchars($item["kode_pos"] ?? "-") ?>
-                    </div>
-
-                    <div class="alasan">
-                        <strong>Alasan Pengajuan:</strong><br>
-                        <?= nl2br(htmlspecialchars($item["alasan"] ?? "-")) ?>
-                    </div>
-
-                    <div class="tanggal">
-                        Diajukan:
-                        <?php
-                        if (!empty($item["tanggal"])) {
-                            echo date(
-                                "d-m-Y H:i",
-                                strtotime($item["tanggal"])
-                            );
-                        } else {
-                            echo "-";
-                        }
-                        ?>
-                    </div>
-
-                </article>
-
-            <?php endforeach; ?>
-
-        <?php endif; ?>
+        <div id="daftarPengajuan">
+            <p>Memuat pengajuan...</p>
+        </div>
 
     </main>
 
@@ -449,6 +366,135 @@ body {
     </nav>
 
 </div>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+const LABEL_PENGAJUAN = {
+    "menunggu": "Menunggu Persetujuan",
+    "disetujui": "Disetujui",
+    "ditolak": "Ditolak"
+};
+
+function alamatLengkap(item) {
+    const bagian = [
+        item.alamat_lengkap,
+        item.rt_rw ? "RT/RW " + item.rt_rw : "",
+        item.desa_kelurahan,
+        item.kecamatan,
+        item.kota_kabupaten
+    ].filter(Boolean);
+    return bagian.join(", ") || "-";
+}
+
+function kartuPengajuan(item) {
+    const barang = item.donasi_barang || {};
+    return `
+        <article class="pengajuan-card">
+            <div class="card-header">
+                <h3>${escapeHtml(barang.nama_barang || "Barang Donasi")}</h3>
+                <span class="status">${escapeHtml(LABEL_PENGAJUAN[item.status_pengajuan] || item.status_pengajuan || "-")}</span>
+            </div>
+            <div class="detail-row">
+                <strong>Nama Penerima:</strong><br>
+                ${escapeHtml(item.nama_penerima || "-")}
+            </div>
+            <div class="detail-row">
+                <strong>Nomor Telepon:</strong><br>
+                ${escapeHtml(item.nomor_hp || "-")}
+            </div>
+            <div class="detail-row">
+                <strong>Alamat:</strong><br>
+                ${escapeHtml(alamatLengkap(item))}
+            </div>
+            <div class="detail-row">
+                <strong>Kode Pos:</strong><br>
+                ${escapeHtml(item.kode_pos || "-")}
+            </div>
+            <div class="alasan">
+                <strong>Alasan Pengajuan:</strong><br>
+                ${escapeHtml(item.alasan || "-").replaceAll("\n", "<br>")}
+            </div>
+            <div class="tanggal">
+                Diajukan: ${formatTanggal(item.tanggal_pengajuan)}
+            </div>
+        </article>
+    `;
+}
+
+const KOTAK_KOSONG = `
+    <div class="empty-box">
+        <div class="empty-icon">📦</div>
+        <h3>Belum Ada Pengajuan</h3>
+        <p>
+            Anda belum mengajukan barang donasi.
+            Silakan kunjungi katalog untuk memilih barang
+            yang ingin diajukan.
+        </p>
+    </div>
+`;
+
+async function muatPengajuanSaya() {
+    const wadah = document.getElementById("daftarPengajuan");
+    if (!ambilToken()) {
+        wadah.innerHTML = "<p>Silakan login dulu untuk melihat halaman ini. <a href='../login/login.php'>Ke halaman login</a></p>";
+        return;
+    }
+    try {
+        const { response, result } = await apiFetch("/pengajuan/saya");
+        if (!response.ok || !result.success) {
+            wadah.innerHTML = `<p>${escapeHtml(pesanError(result))}</p>`;
+            return;
+        }
+        const daftar = result.data || [];
+        wadah.innerHTML = daftar.length ? daftar.map(kartuPengajuan).join("") : KOTAK_KOSONG;
+    } catch (error) {
+        wadah.innerHTML = "<p>Tidak bisa terhubung ke backend. Coba lagi nanti.</p>";
+    }
+}
+
+muatPengajuanSaya();
+
+</script>
 
 </body>
 </html>

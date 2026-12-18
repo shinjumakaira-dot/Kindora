@@ -1,49 +1,3 @@
-
-<?php
-// ==========================================
-// DATA DONASI SEMENTARA (MENUNGGU BACKEND)
-// ==========================================
-
-$donasiSaya = [
-    [
-        "nama" => "Tas Ransel Anak (Pre-loved)",
-        "kategori" => "Perlengkapan Sekolah",
-        "tanggal" => "12 Mei 2025",
-        "dilihat" => 32,
-        "status" => "Tersedia",
-        "gambar" => "../../assets/tas-ransel.jpg"
-    ],
-    [
-        "nama" => "Seragam Sekolah (Baru)",
-        "kategori" => "Pakaian",
-        "tanggal" => "10 Mei 2025",
-        "dilihat" => 18,
-        "status" => "Tersedia",
-        "gambar" => "../../assets/seragam.png"
-    ],
-    [
-        "nama" => "Sepatu Sekolah (Pre-loved)",
-        "kategori" => "Alas Kaki",
-        "tanggal" => "8 Mei 2025",
-        "dilihat" => 25,
-        "status" => "Tersedia",
-        "gambar" => "../../assets/sepatu.jpg"
-    ],
-    [
-        "nama" => "Jaket Anak (Baru)",
-        "kategori" => "Pakaian",
-        "tanggal" => "15 Mei 2025",
-        "dilihat" => 28,
-        "status" => "Tersedia",
-        "gambar" => "../../assets/jaket.webp"
-    ],
-];
-
-function e($value) {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -641,109 +595,8 @@ function e($value) {
             </div>
 
 
-            <div class="donation-list">
-
-                <?php foreach ($donasiSaya as $item): ?>
-
-                    <article class="donation-card">
-
-                        <img
-                            src="<?= e($item['gambar']) ?>"
-                            alt="<?= e($item['nama']) ?>"
-                            class="donation-image"
-                        >
-
-                        <div class="donation-info">
-
-                            <div class="donation-title-row">
-
-                                <h3>
-                                    <?= e($item['nama']) ?>
-                                </h3>
-
-                                <span class="status">
-
-                                    <svg viewBox="0 0 16 16"
-                                         fill="currentColor">
-                                        <circle cx="8" cy="8" r="8"
-                                                fill="white"/>
-                                        <path d="m4 8 2.5 2.5L12 5"
-                                              fill="none"
-                                              stroke="#086344"
-                                              stroke-width="2"/>
-                                    </svg>
-
-                                    <?= e($item['status']) ?>
-
-                                </span>
-
-                            </div>
-
-
-                            <!-- KATEGORI -->
-                            <div class="donation-detail">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="2">
-                                    <circle cx="12" cy="7" r="4"/>
-                                    <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
-                                </svg>
-
-                                <span>
-                                    Kategori: <?= e($item['kategori']) ?>
-                                </span>
-
-                            </div>
-
-
-                            <!-- TANGGAL DONASI -->
-                            <div class="donation-detail">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="currentColor">
-                                    <path d="M12 2a8 8 0 0 0-8 8c0 5.5 8 12 8 12s8-6.5 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
-                                </svg>
-
-                                <span>
-                                    Donasi: <?= e($item['tanggal']) ?>
-                                </span>
-
-                            </div>
-
-
-                            <!-- JUMLAH DILIHAT -->
-                            <div class="donation-detail">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="2">
-                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                </svg>
-
-                                <span>
-                                    Dilihat: <?= e($item['dilihat']) ?> kali
-                                </span>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- PANAH DETAIL -->
-                        <svg class="detail-arrow"
-                             width="22" height="22"
-                             viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2.2">
-                            <path d="m9 18 6-6-6-6"/>
-                        </svg>
-
-                    </article>
-
-                <?php endforeach; ?>
-
+            <div class="donation-list" id="daftarDonasi">
+                <p>Memuat donasi saya...</p>
             </div>
 
         </section>
@@ -789,6 +642,111 @@ function e($value) {
     function showNotification() {
         alert("Belum ada notifikasi baru.");
     }
+</script>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+const LABEL_STATUS = {
+    "tersedia": "Tersedia",
+    "dalam_proses": "Dalam Proses",
+    "sudah_didonasi": "Sudah Didonasi"
+};
+
+function kartuDonasi(item) {
+    const nama = escapeHtml(item.nama_barang);
+    const gambar = item.gambar_barang
+        ? `<img src="${escapeHtml(item.gambar_barang)}" alt="${nama}" class="donation-image" onerror="this.style.display='none'">`
+        : "";
+    return `
+        <article class="donation-card">
+            ${gambar}
+            <div class="donation-info">
+                <div class="donation-title-row">
+                    <h3>${nama}</h3>
+                    <span class="status">${escapeHtml(LABEL_STATUS[item.status_donasi] || item.status_donasi || "-")}</span>
+                </div>
+                <div class="donation-detail">
+                    <span>Kategori: ${escapeHtml(item.nama_kategori || "-")}</span>
+                </div>
+                <div class="donation-detail">
+                    <span>Donasi: ${formatTanggal(item.tanggal_dibuat)}</span>
+                </div>
+                <div class="donation-detail">
+                    <span>Lokasi: ${escapeHtml(item.lokasi_barang || "-")}</span>
+                </div>
+            </div>
+            <a href="../menu katalog/detail barang.php?id=${item.id}" aria-label="Lihat detail ${nama}">
+                <svg class="detail-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </a>
+        </article>
+    `;
+}
+
+async function muatDonasiSaya() {
+    const wadah = document.getElementById("daftarDonasi");
+    if (!ambilToken()) {
+        wadah.innerHTML = "<p>Silakan login dulu untuk melihat halaman ini. <a href='../login/login.php'>Ke halaman login</a></p>";
+        return;
+    }
+    try {
+        const { response, result } = await apiFetch("/donasi/saya");
+        if (!response.ok || !result.success) {
+            wadah.innerHTML = `<p>${escapeHtml(pesanError(result))}</p>`;
+            return;
+        }
+        const daftar = result.data || [];
+        wadah.innerHTML = daftar.length
+            ? daftar.map(kartuDonasi).join("")
+            : "<p>Belum ada donasi. Yuk tambah barang donasi pertamamu.</p>";
+    } catch (error) {
+        wadah.innerHTML = "<p>Tidak bisa terhubung ke backend. Coba lagi nanti.</p>";
+    }
+}
+
+muatDonasiSaya();
+
 </script>
 
 </body>
