@@ -638,7 +638,7 @@ function itemPercakapan(item, indeks) {
     const isi = terakhir ? terakhir.isi_pesan : "Belum ada pesan";
     const waktu = formatWaktu(terakhir ? terakhir.tanggal_kirim : item.tanggal_dibuat);
     return `
-        <a href="chat.php?id=${item.id}&nama=${encodeURIComponent(nama)}"
+        <a href="ruang-chat.php?id=${item.id}&nama=${encodeURIComponent(nama)}"
            class="chat-item"
            data-name="${escapeHtml(nama.toLowerCase())}">
             <div class="avatar-wrapper">
