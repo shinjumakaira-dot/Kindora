@@ -1,33 +1,3 @@
-
-<?php
-$riwayatDonasi = [
-    [
-        "nama" => "Tas Ransel Anak",
-        "tanggal" => "18 November 2026",
-        "status" => "Selesai",
-        "gambar" => "../../assets/tas-ransel.jpg"
-    ],
-    [
-        "nama" => "Seragam Sekolah",
-        "tanggal" => "15 November 2026",
-        "status" => "Selesai",
-        "gambar" => "../../assets/seragam.png"
-    ],
-    [
-        "nama" => "Sepatu Sekolah",
-        "tanggal" => "12 November 2026",
-        "status" => "Dalam Proses",
-        "gambar" => "../../assets/sepatu.jpg"
-    ],
-    [
-        "nama" => "Jaket Anak",
-        "tanggal" => "5 November 2026",
-        "status" => "Menunggu Konfirmasi",
-        "gambar" => "../../assets/jaket.webp"
-    ]
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -250,49 +220,17 @@ $riwayatDonasi = [
             <p>Daftar barang yang pernah kamu donasikan.</p>
         </div>
 
-        <div class="riwayat-list">
+        <div class="riwayat-list" id="daftarRiwayat">
+            <p>Memuat riwayat donasi...</p>
+        </div>
 
-            <?php foreach ($riwayatDonasi as $item): ?>
+        <div class="intro" style="margin-top:24px">
+            <p><strong>Pengajuan Masuk</strong></p>
+            <p>Pengajuan dari pengguna lain untuk barang donasimu.</p>
+        </div>
 
-                <div class="riwayat-card">
-
-                    <img
-                        src="<?= htmlspecialchars($item['gambar']) ?>"
-                        alt="<?= htmlspecialchars($item['nama']) ?>"
-                    >
-
-                    <div class="riwayat-info">
-
-                        <h3>
-                            <?= htmlspecialchars($item['nama']) ?>
-                        </h3>
-
-                        <p>
-                            <?= htmlspecialchars($item['tanggal']) ?>
-                        </p>
-
-                        <?php
-                        if ($item['status'] == 'Selesai') {
-                            $classStatus = 'selesai';
-                            $ikon = '✓';
-                        } elseif ($item['status'] == 'Dalam Proses') {
-                            $classStatus = 'proses';
-                            $ikon = '◷';
-                        } else {
-                            $classStatus = 'menunggu';
-                            $ikon = '◷';
-                        }
-                        ?>
-
-                        <span class="status <?= $classStatus ?>">
-                            <?= $ikon . ' ' . htmlspecialchars($item['status']) ?>
-                        </span>
-
-                    </div>
-                </div>
-
-            <?php endforeach; ?>
-
+        <div class="riwayat-list" id="daftarPengajuanMasuk">
+            <p>Memuat pengajuan masuk...</p>
         </div>
 
     </main>
@@ -328,6 +266,169 @@ $riwayatDonasi = [
     </a>
 
 </nav>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+const LABEL_STATUS = {
+    "tersedia": ["Tersedia", "menunggu", "◷"],
+    "dalam_proses": ["Dalam Proses", "proses", "◷"],
+    "sudah_didonasi": ["Selesai", "selesai", "✓"]
+};
+
+const LABEL_PENGAJUAN = {
+    "menunggu": ["Menunggu Respons", "menunggu", "◷"],
+    "disetujui": ["Disetujui", "selesai", "✓"],
+    "ditolak": ["Ditolak", "menunggu", "✕"]
+};
+
+function kartuRiwayat(item) {
+    const nama = escapeHtml(item.nama_barang);
+    const [label, kelas, ikon] = LABEL_STATUS[item.status_donasi] || [item.status_donasi || "-", "menunggu", "◷"];
+    const gambar = item.gambar_barang
+        ? `<img src="${escapeHtml(item.gambar_barang)}" alt="${nama}" onerror="this.style.display='none'">`
+        : "";
+    return `
+        <div class="riwayat-card">
+            ${gambar}
+            <div class="riwayat-info">
+                <h3>${nama}</h3>
+                <p>${formatTanggal(item.tanggal_dibuat)}</p>
+                <span class="status ${kelas}">${ikon} ${escapeHtml(label)}</span>
+            </div>
+        </div>
+    `;
+}
+
+function kartuPengajuanMasuk(item) {
+    const barang = item.donasi_barang || {};
+    const pemohon = item.profil_pengguna || {};
+    const nama = escapeHtml(barang.nama_barang || "Barang Donasi");
+    const [label, kelas, ikon] = LABEL_PENGAJUAN[item.status_pengajuan] || [item.status_pengajuan || "-", "menunggu", "◷"];
+    const gambar = barang.gambar_barang
+        ? `<img src="${escapeHtml(barang.gambar_barang)}" alt="${nama}" onerror="this.style.display='none'">`
+        : "";
+    const tombol = item.status_pengajuan === "menunggu" ? `
+                <div style="margin-top:10px; display:flex; gap:8px">
+                    <button type="button" onclick="responsPengajuan(${item.id}, 'terima', this)"
+                        style="flex:1; padding:10px; border:none; border-radius:10px; background:#086344; color:#fff; font-weight:600; cursor:pointer">Terima</button>
+                    <button type="button" onclick="responsPengajuan(${item.id}, 'tolak', this)"
+                        style="flex:1; padding:10px; border:1px solid #c0392b; border-radius:10px; background:#fff; color:#c0392b; font-weight:600; cursor:pointer">Tolak</button>
+                </div>` : "";
+    return `
+        <div class="riwayat-card">
+            ${gambar}
+            <div class="riwayat-info">
+                <h3>${nama}</h3>
+                <p>Diajukan oleh ${escapeHtml(pemohon.nama_lengkap || item.nama_penerima || "-")}</p>
+                <p>${formatTanggal(item.tanggal_pengajuan)}</p>
+                <span class="status ${kelas}">${ikon} ${escapeHtml(label)}</span>
+                ${tombol}
+            </div>
+        </div>
+    `;
+}
+
+async function responsPengajuan(id, aksi, tombol) {
+    const yakin = confirm(aksi === "terima"
+        ? "Terima pengajuan ini? Barang akan berstatus dalam proses."
+        : "Tolak pengajuan ini?");
+    if (!yakin) return;
+    tombol.disabled = true;
+    try {
+        const { response, result } = await apiFetch(`/pengajuan/${id}/${aksi}`, { method: "PUT" });
+        if (!response.ok || !result.success) {
+            alert(pesanError(result));
+            tombol.disabled = false;
+            return;
+        }
+        alert(aksi === "terima" ? "Pengajuan diterima." : "Pengajuan ditolak.");
+        muatSemua();
+    } catch (error) {
+        alert("Tidak bisa terhubung ke backend. Coba lagi nanti.");
+        tombol.disabled = false;
+    }
+}
+
+async function muatSemua() {
+    const wadahRiwayat = document.getElementById("daftarRiwayat");
+    const wadahMasuk = document.getElementById("daftarPengajuanMasuk");
+    if (!ambilToken()) {
+        const pesan = "<p>Silakan login dulu untuk melihat halaman ini. <a href='../login/login.php'>Ke halaman login</a></p>";
+        wadahRiwayat.innerHTML = pesan;
+        wadahMasuk.innerHTML = "";
+        return;
+    }
+    try {
+        const { response, result } = await apiFetch("/donasi/saya");
+        if (!response.ok || !result.success) {
+            wadahRiwayat.innerHTML = `<p>${escapeHtml(pesanError(result))}</p>`;
+        } else {
+            const daftar = result.data || [];
+            wadahRiwayat.innerHTML = daftar.length
+                ? daftar.map(kartuRiwayat).join("")
+                : "<p>Belum ada riwayat donasi.</p>";
+        }
+    } catch (error) {
+        wadahRiwayat.innerHTML = "<p>Tidak bisa terhubung ke backend. Coba lagi nanti.</p>";
+    }
+    try {
+        const { response, result } = await apiFetch("/pengajuan/masuk");
+        if (!response.ok || !result.success) {
+            wadahMasuk.innerHTML = `<p>${escapeHtml(pesanError(result))}</p>`;
+        } else {
+            const daftar = result.data || [];
+            wadahMasuk.innerHTML = daftar.length
+                ? daftar.map(kartuPengajuanMasuk).join("")
+                : "<p>Belum ada pengajuan masuk.</p>";
+        }
+    } catch (error) {
+        wadahMasuk.innerHTML = "<p>Tidak bisa terhubung ke backend. Coba lagi nanti.</p>";
+    }
+}
+
+muatSemua();
+
+</script>
 
 </body>
 </html>

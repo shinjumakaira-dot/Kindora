@@ -280,19 +280,39 @@
             return;
         }
 
-        // SIMULASI LOADING FRONTEND
         submitButton.disabled = true;
         submitButton.textContent = "Memproses...";
 
-        setTimeout(function () {
-            submitButton.disabled = false;
-            submitButton.textContent = "Kirim Permintaan";
-
-            message.textContent =
-                "Email valid. Permintaan pemulihan belum dikirim karena backend belum tersedia.";
-
-            message.className = "message show success";
-        }, 1000);
+        fetch("https://kindora-tau.vercel.app/api/auth/forgot-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: emailValue })
+        })
+            .then(function (response) {
+                return response.json().catch(function () { return {}; })
+                    .then(function (result) { return { response, result }; });
+            })
+            .then(function ({ response, result }) {
+                if (!response.ok || !result.success) {
+                    const pesan = result.errors
+                        ? result.errors.map(e => e.message).join(" ")
+                        : (result.message || "Gagal mengirim permintaan. Coba lagi.");
+                    message.textContent = pesan;
+                    message.className = "message show error";
+                    return;
+                }
+                message.textContent = result.message ||
+                    "Jika email terdaftar, tautan pemulihan akan dikirim ke email tersebut.";
+                message.className = "message show success";
+            })
+            .catch(function () {
+                message.textContent = "Tidak bisa terhubung ke backend. Coba lagi nanti.";
+                message.className = "message show error";
+            })
+            .finally(function () {
+                submitButton.disabled = false;
+                submitButton.textContent = "Kirim Permintaan";
+            });
     });
 </script>
 

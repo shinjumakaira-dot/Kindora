@@ -1,26 +1,3 @@
-<?php
-// Data kategori barang
-$kategori = [
-    "Pakaian",
-    "Buku",
-    "Perlengkapan Sekolah",
-    "Tas",
-    "Alas Kaki",
-    "Peralatan Rumah",
-    "Elektronik",
-    "Mainan",
-    "Lainnya"
-];
-
-// Data kondisi barang
-$kondisi = [
-    "Baru",
-    "Seperti Baru",
-    "Baik",
-    "Cukup Baik"
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -536,17 +513,9 @@ body {
                     </label>
 
                     <select id="kategori" required>
-
                         <option value="" disabled selected>
-                            Pilih kategori barang
+                            Memuat kategori...
                         </option>
-
-                        <?php foreach ($kategori as $item): ?>
-                            <option value="<?= htmlspecialchars($item) ?>">
-                                <?= htmlspecialchars($item) ?>
-                            </option>
-                        <?php endforeach; ?>
-
                     </select>
 
                 </div>
@@ -568,17 +537,12 @@ body {
                     </label>
 
                     <select id="kondisi" required>
-
                         <option value="" disabled selected>
                             Pilih kondisi barang
                         </option>
-
-                        <?php foreach ($kondisi as $item): ?>
-                            <option value="<?= htmlspecialchars($item) ?>">
-                                <?= htmlspecialchars($item) ?>
-                            </option>
-                        <?php endforeach; ?>
-
+                        <option value="baru">Baru</option>
+                        <option value="baik">Baik</option>
+                        <option value="layak_pakai">Layak Pakai</option>
                     </select>
 
                 </div>
@@ -658,7 +622,7 @@ body {
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
-        <a href="../menuberanda/beranda.php" class="nav-item">
+        <a href="../menu beranda/beranda.php" class="nav-item">
             <span class="nav-icon">⌂</span>
             <span>Beranda</span>
         </a>
@@ -770,9 +734,26 @@ function showNotification() {
 }
 
 
-// VALIDASI FORM
+// KIRIM DONASI KE API
 
-document.getElementById("donationForm").addEventListener("submit", function(event) {
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+async function muatKategori() {
+    const select = document.getElementById("kategori");
+    try {
+        const response = await fetch(API_BASE + "/kategori");
+        const result = await response.json();
+        const daftar = result.data || [];
+        select.innerHTML = '<option value="" disabled selected>Pilih kategori barang</option>' +
+            daftar.map(k => `<option value="${k.id}">${k.nama_kategori}</option>`).join("");
+    } catch (error) {
+        select.innerHTML = '<option value="" disabled selected>Gagal memuat kategori</option>';
+    }
+}
+
+muatKategori();
+
+document.getElementById("donationForm").addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -792,10 +773,51 @@ document.getElementById("donationForm").addEventListener("submit", function(even
         return;
     }
 
-    alert(
-        "Form donasi berhasil divalidasi!\n\n" +
-        "Data siap dihubungkan dengan API backend."
-    );
+    const token = localStorage.getItem("kindora_token");
+    if (!token) {
+        alert("Silakan login dulu untuk menambahkan donasi.");
+        window.location.href = "../login/login.php";
+        return;
+    }
+
+    const tombol = this.querySelector(".submit-button");
+    tombol.disabled = true;
+    const teksTombol = tombol.innerHTML;
+    tombol.textContent = "Mengirim...";
+
+    const formData = new FormData();
+    formData.append("nama_barang", nama);
+    formData.append("id_kategori", kategori);
+    formData.append("kondisi_barang", kondisi);
+    formData.append("deskripsi_barang", deskripsi);
+    formData.append("lokasi_barang", lokasi);
+    formData.append("gambar", photoInput.files[0]);
+
+    try {
+        const response = await fetch(API_BASE + "/donasi", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token },
+            body: formData
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.success) {
+            const pesan = result.errors
+                ? result.errors.map(e => e.message).join(" ")
+                : (result.message || "Gagal menambahkan donasi.");
+            alert(pesan);
+            tombol.disabled = false;
+            tombol.innerHTML = teksTombol;
+            return;
+        }
+
+        alert("Donasi berhasil ditambahkan!");
+        window.location.href = "donasi.php";
+    } catch (error) {
+        alert("Tidak bisa terhubung ke backend. Coba lagi nanti.");
+        tombol.disabled = false;
+        tombol.innerHTML = teksTombol;
+    }
 
 });
 

@@ -1,90 +1,3 @@
-
-<?php
-// ======================================
-// DATA PERCAKAPAN KINDORA
-// ======================================
-
-$percakapan = [
-    [
-        "id" => 1,
-        "nama" => "Siti Aisyah",
-        "peran" => "Penerima",
-        "pesan" => "Terima kasih banyak atas bantuannya!",
-        "waktu" => "10:24",
-        "belum_dibaca" => 1,
-        "avatar" => "👩🏻",
-        "warna" => "avatar-pink",
-        "aktif" => true
-    ],
-    [
-        "id" => 2,
-        "nama" => "Budi Santoso",
-        "peran" => "Donatur",
-        "pesan" => "Baik, saya kirim sekarang ya.",
-        "waktu" => "09:12",
-        "belum_dibaca" => 2,
-        "avatar" => "👨🏻",
-        "warna" => "avatar-blue",
-        "aktif" => true
-    ],
-    [
-        "id" => 3,
-        "nama" => "Rina Lestari",
-        "peran" => "Penerima",
-        "pesan" => "Barangnya sudah sampai, terima kasih...",
-        "waktu" => "Kemarin",
-        "belum_dibaca" => 0,
-        "avatar" => "👩🏻",
-        "warna" => "avatar-green",
-        "aktif" => true
-    ],
-    [
-        "id" => 4,
-        "nama" => "Andi Pratama",
-        "peran" => "Donatur",
-        "pesan" => "Oke, nanti saya cek kembali.",
-        "waktu" => "Kemarin",
-        "belum_dibaca" => 0,
-        "avatar" => "👨🏻",
-        "warna" => "avatar-blue",
-        "aktif" => true
-    ],
-    [
-        "id" => 5,
-        "nama" => "Dewi Anggraini",
-        "peran" => "Penerima",
-        "pesan" => "Terima kasih atas donasinya 🙏",
-        "waktu" => "15 Mei",
-        "belum_dibaca" => 0,
-        "avatar" => "👩🏻",
-        "warna" => "avatar-pink",
-        "aktif" => true
-    ],
-    [
-        "id" => 6,
-        "nama" => "Rudi Hermawan",
-        "peran" => "Donatur",
-        "pesan" => "Baik, sama-sama.",
-        "waktu" => "14 Mei",
-        "belum_dibaca" => 0,
-        "avatar" => "👨🏻",
-        "warna" => "avatar-blue",
-        "aktif" => true
-    ],
-    [
-        "id" => 7,
-        "nama" => "Nina Sari",
-        "peran" => "Penerima",
-        "pesan" => "Barangnya sudah saya terima dengan baik.",
-        "waktu" => "12 Mei",
-        "belum_dibaca" => 0,
-        "avatar" => "👩🏻",
-        "warna" => "avatar-green",
-        "aktif" => true
-    ]
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -603,98 +516,15 @@ body {
                 Semua
             </button>
 
-            <button
-                type="button"
-                class="filter-btn"
-                onclick="filterCategory(this, 'Donatur')"
-            >
-                Donatur
-            </button>
-
-            <button
-                type="button"
-                class="filter-btn"
-                onclick="filterCategory(this, 'Penerima')"
-            >
-                Penerima
-            </button>
-
-        </div>
+            </div>
 
     </div>
 
     <!-- DAFTAR PERCAKAPAN -->
 
     <main class="chat-list" id="chatList">
-
-        <?php foreach ($percakapan as $item): ?>
-
-            <a
-                href="chat.php?id=<?= $item['id'] ?>"
-                class="chat-item"
-                data-name="<?= htmlspecialchars(strtolower($item['nama'])) ?>"
-                data-role="<?= htmlspecialchars($item['peran']) ?>"
-            >
-
-                <!-- AVATAR -->
-
-                <div class="avatar-wrapper">
-
-                    <div class="avatar <?= $item['warna'] ?>">
-                        <?= $item['avatar'] ?>
-                    </div>
-
-                    <span class="online-dot"></span>
-
-                </div>
-
-                <!-- INFORMASI CHAT -->
-
-                <div class="chat-info">
-
-                    <h3 class="chat-name">
-
-                        <?= htmlspecialchars($item['nama']) ?>
-
-                        <span class="chat-role">
-                            (<?= htmlspecialchars($item['peran']) ?>)
-                        </span>
-
-                    </h3>
-
-                    <p class="chat-message">
-                        <?= htmlspecialchars($item['pesan']) ?>
-                    </p>
-
-                </div>
-
-                <!-- WAKTU DAN JUMLAH PESAN -->
-
-                <div class="chat-right">
-
-                    <span class="chat-time">
-                        <?= htmlspecialchars($item['waktu']) ?>
-                    </span>
-
-                    <?php if ($item['belum_dibaca'] > 0): ?>
-
-                        <span class="unread">
-                            <?= $item['belum_dibaca'] ?>
-                        </span>
-
-                    <?php endif; ?>
-
-                </div>
-
-                <!-- PANAH -->
-
-                <span class="chat-arrow">›</span>
-
-            </a>
-
-        <?php endforeach; ?>
-
-        <p class="empty-message" id="emptyMessage">
+        <p id="pesanStatus">Memuat percakapan...</p>
+        <p class="empty-message" id="emptyMessage" style="display:none">
             Percakapan tidak ditemukan.
         </p>
 
@@ -745,73 +575,136 @@ body {
 
 <script>
 
-// ======================================
-// FILTER KATEGORI
-// ======================================
+const API_BASE = "https://kindora-tau.vercel.app/api";
 
-let selectedCategory = "Semua";
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+function formatWaktu(tanggal) {
+    if (!tanggal) return "";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "";
+    const sekarang = new Date();
+    const samaHari = d.toDateString() === sekarang.toDateString();
+    if (samaHari) {
+        return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+    }
+    const kemarin = new Date(sekarang);
+    kemarin.setDate(sekarang.getDate() - 1);
+    if (d.toDateString() === kemarin.toDateString()) return "Kemarin";
+    return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+}
+
+const WARNA_AVATAR = ["avatar-pink", "avatar-blue", "avatar-green"];
+
+function itemPercakapan(item, indeks) {
+    const nama = (item.lawan && item.lawan.nama_lengkap) || "Pengguna Kindora";
+    const terakhir = item.pesan_terakhir;
+    const isi = terakhir ? terakhir.isi_pesan : "Belum ada pesan";
+    const waktu = formatWaktu(terakhir ? terakhir.tanggal_kirim : item.tanggal_dibuat);
+    return `
+        <a href="ruang-chat.php?id=${item.id}&nama=${encodeURIComponent(nama)}"
+           class="chat-item"
+           data-name="${escapeHtml(nama.toLowerCase())}">
+            <div class="avatar-wrapper">
+                <div class="avatar ${WARNA_AVATAR[indeks % WARNA_AVATAR.length]}">👤</div>
+            </div>
+            <div class="chat-info">
+                <h3 class="chat-name">${escapeHtml(nama)}</h3>
+                <p class="chat-message">${escapeHtml(isi)}</p>
+            </div>
+            <div class="chat-right">
+                <span class="chat-time">${escapeHtml(waktu)}</span>
+            </div>
+            <span class="chat-arrow">›</span>
+        </a>
+    `;
+}
 
 function filterCategory(button, category) {
-
-    selectedCategory = category;
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
+    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
     button.classList.add("active");
-
     filterChats();
 }
 
-// ======================================
-// PENCARIAN PERCAKAPAN
-// ======================================
-
 function filterChats() {
-
-    const keyword = document
-        .getElementById("searchInput")
-        .value.toLowerCase()
-        .trim();
-
+    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
     const chats = document.querySelectorAll(".chat-item");
-
     let count = 0;
-
     chats.forEach(chat => {
-
-        const name = chat.dataset.name;
-        const role = chat.dataset.role.toLowerCase();
-
-        const matchName = name.includes(keyword);
-
-        const matchCategory =
-            selectedCategory === "Semua" ||
-            role === selectedCategory.toLowerCase();
-
-        const visible = matchName && matchCategory;
-
-        chat.style.display = visible ? "flex" : "none";
-
-        if (visible) {
-            count++;
-        }
-
+        const cocok = chat.dataset.name.includes(keyword);
+        chat.style.display = cocok ? "" : "none";
+        if (cocok) count++;
     });
-
     document.getElementById("emptyMessage").style.display =
-        count === 0 ? "block" : "none";
+        (count === 0 && chats.length > 0) ? "block" : "none";
 }
-
-// ======================================
-// NOTIFIKASI
-// ======================================
 
 function showNotification() {
     alert("Belum ada notifikasi baru.");
 }
 
+async function muatPercakapan() {
+    const status = document.getElementById("pesanStatus");
+    if (!ambilToken()) {
+        status.innerHTML = "Silakan login dulu untuk melihat halaman ini. <a href='../login/login.php'>Ke halaman login</a>";
+        return;
+    }
+    try {
+        const { response, result } = await apiFetch("/chat/percakapan");
+        if (!response.ok || !result.success) {
+            status.textContent = pesanError(result);
+            return;
+        }
+        const daftar = result.data || [];
+        if (!daftar.length) {
+            status.textContent = "Belum ada percakapan.";
+            return;
+        }
+        status.remove();
+        document.getElementById("emptyMessage")
+            .insertAdjacentHTML("beforebegin", daftar.map(itemPercakapan).join(""));
+    } catch (error) {
+        status.textContent = "Tidak bisa terhubung ke backend. Coba lagi nanti.";
+    }
+}
+
+muatPercakapan();
 </script>
 
 </body>

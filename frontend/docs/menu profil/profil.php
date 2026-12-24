@@ -1,22 +1,3 @@
-
-<?php
-session_start();
-
-// Mengambil data akun dari session
-$akun = $_SESSION['akun'] ?? [];
-
-$nama = $akun['nama'] ?? 'Siti Aisyah';
-$telepon = $akun['telepon'] ?? '0812 3456 7890';
-$email = $akun['email'] ?? 'sitiaisyah@gmail.com';
-
-// PROSES KELUAR
-if (isset($_GET['keluar'])) {
-    session_destroy();
-    header("Location: ../login/login.php");
-    exit;
-}
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -400,7 +381,7 @@ body {
 
                 <img
                     src="../../../assets/profil-siti.png"
-                    alt="Foto Profil Siti Aisyah"
+                    alt="Foto Profil"
                     onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin', '<span style=&quot;font-size:65px&quot;>👩🏻</span>');"
                 >
 
@@ -425,13 +406,9 @@ body {
 
             <div class="profile-info">
 
-                <h2><?= htmlspecialchars($nama) ?></h2>
+                <h2 id="namaProfil">Memuat...</h2>
 
-                <p><?= htmlspecialchars($telepon) ?></p>
-
-                <p class="email">
-                    <?= htmlspecialchars($email) ?>
-                </p>
+                <p class="email" id="emailProfil"></p>
 
             </div>
 
@@ -472,9 +449,7 @@ body {
         <span class="menu-arrow">›</span>
     </a>
 
-    <a href="profil.php?keluar=1"
-       class="menu-item"
-       onclick="return confirm('Apakah Anda yakin ingin keluar?')">
+    <a href="#" id="tombolKeluar" class="menu-item">
 
         <div class="menu-icon">🚪</div>
         <span class="menu-text">Keluar</span>
@@ -551,6 +526,94 @@ function ubahFoto(event) {
     }
 
 }
+
+</script>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+async function muatProfil() {
+    const namaEl = document.getElementById("namaProfil");
+    const emailEl = document.getElementById("emailProfil");
+
+    // Tampilkan data tersimpan dulu supaya tidak kosong
+    try {
+        const tersimpan = JSON.parse(localStorage.getItem("kindora_user") || "null");
+        if (tersimpan) {
+            namaEl.textContent = tersimpan.nama_lengkap || "";
+            emailEl.textContent = tersimpan.email || "";
+        }
+    } catch (error) { /* abaikan */ }
+
+    if (!ambilToken()) {
+        namaEl.textContent = "Belum login";
+        emailEl.innerHTML = '<a href="../login/login.php">Ke halaman login</a>';
+        return;
+    }
+
+    try {
+        const { response, result } = await apiFetch("/user");
+        if (response.ok && result.success && result.data) {
+            namaEl.textContent = result.data.nama_lengkap || "";
+            emailEl.textContent = result.data.email || "";
+        }
+    } catch (error) { /* tetap tampilkan data tersimpan */ }
+}
+
+document.getElementById("tombolKeluar").addEventListener("click", async function (event) {
+    event.preventDefault();
+    if (!confirm("Apakah Anda yakin ingin keluar?")) return;
+
+    try {
+        await apiFetch("/auth/logout", { method: "POST" });
+    } catch (error) { /* tetap keluar di sisi frontend */ }
+
+    localStorage.removeItem("kindora_token");
+    localStorage.removeItem("kindora_user");
+    localStorage.removeItem("kindora_login");
+    window.location.href = "../login/login.php";
+});
+
+muatProfil();
 
 </script>
 

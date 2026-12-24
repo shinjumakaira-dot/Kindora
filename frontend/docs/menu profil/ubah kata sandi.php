@@ -1,38 +1,3 @@
-
-<?php
-session_start();
-
-// DATA AWAL KATA SANDI
-if (!isset($_SESSION['kata_sandi'])) {
-    $_SESSION['kata_sandi'] = 'kindora123';
-}
-
-$error = '';
-$berhasil = '';
-
-// PROSES UBAH KATA SANDI
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $sandi_lama = $_POST['sandi_lama'] ?? '';
-    $sandi_baru = $_POST['sandi_baru'] ?? '';
-    $konfirmasi = $_POST['konfirmasi_sandi'] ?? '';
-
-    if ($sandi_lama !== $_SESSION['kata_sandi']) {
-        $error = 'Kata sandi lama yang kamu masukkan salah.';
-    } elseif (strlen($sandi_baru) < 8) {
-        $error = 'Kata sandi baru minimal 8 karakter.';
-    } elseif ($sandi_baru !== $konfirmasi) {
-        $error = 'Konfirmasi kata sandi baru tidak sesuai.';
-    } elseif ($sandi_baru === $sandi_lama) {
-        $error = 'Kata sandi baru harus berbeda dari kata sandi lama.';
-    } else {
-        $_SESSION['kata_sandi'] = $sandi_baru;
-        header("Location: ubah kata sandi.php?berhasil=1");
-        exit;
-    }
-}
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -244,19 +209,9 @@ body {
             untuk menjaga keamanan informasi akun.
         </p>
 
-        <?php if (isset($_GET['berhasil'])): ?>
-            <div class="message">
-                Kata sandi berhasil diperbarui!
-            </div>
-        <?php endif; ?>
+        <div id="pesanUbahSandi"></div>
 
-        <?php if ($error): ?>
-            <div class="error">
-                <?= htmlspecialchars($error) ?>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST">
+        <form id="formUbahSandi">
 
             <section class="form-card">
 
@@ -306,6 +261,107 @@ body {
     </main>
 
 </div>
+
+<script>
+
+const API_BASE = "https://kindora-tau.vercel.app/api";
+
+function ambilToken() {
+    return localStorage.getItem("kindora_token");
+}
+
+function escapeHtml(teks) {
+    return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function pesanError(result) {
+    if (result && result.errors) {
+        return result.errors.map(e => e.message).join(" ");
+    }
+    return (result && result.message) || "Terjadi kesalahan. Coba lagi.";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+    const d = new Date(tanggal);
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+async function apiFetch(path, options = {}) {
+    const token = ambilToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+}
+
+function tampilPesan(teks, berhasil) {
+    const wadah = document.getElementById("pesanUbahSandi");
+    wadah.className = berhasil ? "message" : "error";
+    wadah.textContent = teks;
+}
+
+document.getElementById("formUbahSandi").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (!ambilToken()) {
+        alert("Silakan login dulu untuk mengubah kata sandi.");
+        window.location.href = "../login/login.php";
+        return;
+    }
+
+    const lama = this.querySelector('[name="sandi_lama"]').value;
+    const baru = this.querySelector('[name="sandi_baru"]').value;
+    const konfirmasi = this.querySelector('[name="konfirmasi_sandi"]').value;
+
+    if (baru.length < 8) {
+        tampilPesan("Kata sandi baru minimal 8 karakter.", false);
+        return;
+    }
+    if (baru !== konfirmasi) {
+        tampilPesan("Konfirmasi kata sandi baru tidak sesuai.", false);
+        return;
+    }
+    if (baru === lama) {
+        tampilPesan("Kata sandi baru harus berbeda dari kata sandi lama.", false);
+        return;
+    }
+
+    const tombol = this.querySelector(".btn");
+    tombol.disabled = true;
+    tombol.textContent = "Menyimpan...";
+
+    try {
+        const { response, result } = await apiFetch("/user/password", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password_lama: lama, password_baru: baru })
+        });
+
+        if (!response.ok || !result.success) {
+            tampilPesan(pesanError(result), false);
+        } else {
+            tampilPesan("Kata sandi berhasil diperbarui!", true);
+            this.reset();
+        }
+    } catch (error) {
+        tampilPesan("Tidak bisa terhubung ke backend. Coba lagi nanti.", false);
+    }
+
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Perubahan";
+});
+
+</script>
 
 </body>
 </html>
