@@ -311,7 +311,7 @@ async function apiFetch(path, options = {}) {
 
 const LABEL_STATUS = {
     "tersedia": ["Tersedia", "menunggu", "◷"],
-    "dalam_proses": ["Dalam Proses", "proses", "◷"],
+    "dalam_proses": ["Selesai", "selesai", "✓"],
     "sudah_didonasi": ["Selesai", "selesai", "✓"]
 };
 
@@ -370,7 +370,7 @@ function kartuPengajuanMasuk(item) {
 
 async function responsPengajuan(id, aksi, tombol) {
     const yakin = confirm(aksi === "terima"
-        ? "Terima pengajuan ini? Barang akan berstatus dalam proses."
+        ? "Terima pengajuan ini? Barang akan berstatus selesai."
         : "Tolak pengajuan ini?");
     if (!yakin) return;
     tombol.disabled = true;

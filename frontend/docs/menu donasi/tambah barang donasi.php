@@ -409,6 +409,13 @@ body {
     }
 }
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+.peta-lokasi { height: 260px; border-radius: 16px; margin: 12px 0 8px; z-index: 0; }
+.tombol-lokasi-saya { display: inline-block; margin: 0 0 16px; padding: 10px 16px; border: none; border-radius: 12px; background: #087b55; color: #fff; font-weight: 600; cursor: pointer; }
+.petunjuk-peta { font-size: 13px; color: #5b6b5f; margin: 0 0 8px; }
+</style>
 </head>
 
 <body>
@@ -609,6 +616,10 @@ body {
 
 
             <!-- TOMBOL KIRIM -->
+            <p class="petunjuk-peta">Klik titik di peta atau geser pin untuk mengisi alamat otomatis. Teks alamat tetap bisa diubah manual.</p>
+            <div id="petaLokasi" class="peta-lokasi"></div>
+            <button type="button" id="tombolLokasiSaya" class="tombol-lokasi-saya">Pakai lokasi saya</button>
+
             <button type="submit" class="submit-button">
                 <span>➤</span>
                 Kirim Donasi
@@ -823,6 +834,53 @@ document.getElementById("donationForm").addEventListener("submit", async functio
 
 </script>
 
+
+<script>
+(function () {
+    var peta = L.map("petaLokasi").setView([-7.8166, 112.0118], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(peta);
+    var pin = null;
+
+    function isiDariTitik(lat, lng) {
+        if (pin) { pin.setLatLng([lat, lng]); }
+        else {
+            pin = L.marker([lat, lng], { draggable: true }).addTo(peta);
+            pin.on("dragend", function () {
+                var titik = pin.getLatLng();
+                ambilAlamat(titik.lat, titik.lng);
+            });
+        }
+        ambilAlamat(lat, lng);
+    }
+
+    function ambilAlamat(lat, lng) {
+        fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lng + "&accept-language=id")
+            .then(function (r) { return r.json(); })
+            .then(function (data) { if (data && data.address) { isiAlamat(data.address, data.display_name); } })
+            .catch(function () { /* alamat tetap bisa diisi manual */ });
+    }
+
+    peta.on("click", function (e) { isiDariTitik(e.latlng.lat, e.latlng.lng); });
+
+    document.getElementById("tombolLokasiSaya").addEventListener("click", function () {
+        if (!navigator.geolocation) { alert("Browser tidak mendukung lokasi."); return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            peta.setView([pos.coords.latitude, pos.coords.longitude], 16);
+            isiDariTitik(pos.coords.latitude, pos.coords.longitude);
+        }, function () {
+            alert("Izin lokasi ditolak. Klik titik di peta saja.");
+        });
+    });
+
+    function isiAlamat(a, namaLengkap) {
+        var bagian = [a.road, a.village || a.suburb || a.town, a.city || a.county, a.state].filter(Boolean);
+        document.getElementById("lokasi").value = bagian.length ? bagian.join(", ") : (namaLengkap || "");
+    }
+})();
+</script>
 </body>
 </html>
 ```

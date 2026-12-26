@@ -454,6 +454,13 @@ body {
 }
 
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+.peta-lokasi { height: 260px; border-radius: 16px; margin: 12px 0 8px; z-index: 0; }
+.tombol-lokasi-saya { display: inline-block; margin: 0 0 16px; padding: 10px 16px; border: none; border-radius: 12px; background: #087b55; color: #fff; font-weight: 600; cursor: pointer; }
+.petunjuk-peta { font-size: 13px; color: #5b6b5f; margin: 0 0 8px; }
+</style>
 </head>
 
 <body>
@@ -647,6 +654,10 @@ body {
 
 
                 <!-- RT/RW -->
+            <p class="petunjuk-peta">Klik titik di peta atau geser pin untuk mengisi alamat otomatis. Teks alamat tetap bisa diubah manual.</p>
+            <div id="petaLokasi" class="peta-lokasi"></div>
+            <button type="button" id="tombolLokasiSaya" class="tombol-lokasi-saya">Pakai lokasi saya</button>
+
 
                 <div class="input-box">
 
@@ -672,7 +683,7 @@ body {
 
                 <!-- DESA/KELURAHAN -->
 
-                <div class="input-box">
+                <div class="input-box" style="display:none">
 
                     <div class="input-icon">
                         <span>🏘️</span>
@@ -696,7 +707,7 @@ body {
 
                 <!-- KECAMATAN -->
 
-                <div class="input-box">
+                <div class="input-box" style="display:none">
 
                     <div class="input-icon">
                         <span>🗺️</span>
@@ -720,7 +731,7 @@ body {
 
                 <!-- KOTA/KABUPATEN -->
 
-                <div class="input-box">
+                <div class="input-box" style="display:none">
 
                     <div class="input-icon">
                         <span>🏙️</span>
@@ -960,9 +971,9 @@ document.getElementById("formPengajuan").addEventListener("submit", async functi
                 nomor_hp: document.getElementById("nomorHp").value.trim(),
                 alamat_lengkap: document.getElementById("alamatLengkap").value.trim(),
                 rt_rw: document.getElementById("rtRw").value.trim(),
-                desa_kelurahan: document.getElementById("desaKelurahan").value.trim(),
-                kecamatan: document.getElementById("kecamatan").value.trim(),
-                kota_kabupaten: document.getElementById("kotaKabupaten").value.trim(),
+                desa_kelurahan: document.getElementById("desaKelurahan").value.trim() || document.getElementById("alamatLengkap").value.trim(),
+                kecamatan: document.getElementById("kecamatan").value.trim() || document.getElementById("alamatLengkap").value.trim(),
+                kota_kabupaten: document.getElementById("kotaKabupaten").value.trim() || document.getElementById("alamatLengkap").value.trim(),
                 kode_pos: document.getElementById("kodePos").value.trim()
             })
         });
@@ -998,5 +1009,59 @@ muatBarang();
 
 </script>
 
+
+<script>
+(function () {
+    var peta = L.map("petaLokasi").setView([-7.8166, 112.0118], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(peta);
+    var pin = null;
+
+    function isiDariTitik(lat, lng) {
+        if (pin) { pin.setLatLng([lat, lng]); }
+        else {
+            pin = L.marker([lat, lng], { draggable: true }).addTo(peta);
+            pin.on("dragend", function () {
+                var titik = pin.getLatLng();
+                ambilAlamat(titik.lat, titik.lng);
+            });
+        }
+        ambilAlamat(lat, lng);
+    }
+
+    function ambilAlamat(lat, lng) {
+        fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lng + "&accept-language=id")
+            .then(function (r) { return r.json(); })
+            .then(function (data) { if (data && data.address) { isiAlamat(data.address, data.display_name); } })
+            .catch(function () { /* alamat tetap bisa diisi manual */ });
+    }
+
+    peta.on("click", function (e) { isiDariTitik(e.latlng.lat, e.latlng.lng); });
+
+    document.getElementById("tombolLokasiSaya").addEventListener("click", function () {
+        if (!navigator.geolocation) { alert("Browser tidak mendukung lokasi."); return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            peta.setView([pos.coords.latitude, pos.coords.longitude], 16);
+            isiDariTitik(pos.coords.latitude, pos.coords.longitude);
+        }, function () {
+            alert("Izin lokasi ditolak. Klik titik di peta saja.");
+        });
+    });
+
+    function isiAlamat(a, namaLengkap) {
+        var bagian = [[a.road, a.house_number].filter(Boolean).join(" "), a.village || a.suburb || a.neighbourhood, a.city || a.county || a.town, a.state].filter(Boolean);
+        if (bagian.length) document.getElementById("alamatLengkap").value = bagian.join(", ");
+        var desa = a.village || a.suburb || a.neighbourhood;
+        if (desa) document.getElementById("desaKelurahan").value = desa;
+        var kec = a.city_district || a.district || a.municipality;
+        if (kec) document.getElementById("kecamatan").value = kec;
+        var kota = a.city || a.county || a.town;
+        if (kota) document.getElementById("kotaKabupaten").value = kota;
+        if (a.postcode) document.getElementById("kodePos").value = a.postcode;
+    }
+})();
+</script>
 </body>
 </html>
