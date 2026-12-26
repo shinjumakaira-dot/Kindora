@@ -44,6 +44,20 @@ const User = {
         return data;
     },
 
+    // Mencari beberapa pengguna berdasarkan ID, untuk nama lawan bicara di chat
+    async findByIds(ids) {
+        if (!ids.length) return [];
+
+        const { data, error } = await supabase
+            .from('profil_pengguna')
+            .select('id, nama_lengkap, email')
+            .in('id', ids);
+
+        if (error) throw error;
+
+        return data;
+    },
+
     // Mencari pengguna beserta hash password
     async findByIdWithPassword(id) {
         const { data, error } = await supabase
@@ -64,6 +78,22 @@ const User = {
             .update(updates)
             .eq('id', id)
             .select('id, nama_lengkap, email')
+            .single();
+
+        if (error) throw error;
+
+        return data;
+    },
+
+    // Memperbarui password pengguna, dipakai reset password
+    async updatePassword(id, passwordHash) {
+        const { data, error } = await supabase
+            .from('profil_pengguna')
+            .update({
+                password_hash: passwordHash
+            })
+            .eq('id', id)
+            .select('id')
             .single();
 
         if (error) throw error;

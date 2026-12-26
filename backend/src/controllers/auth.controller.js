@@ -1,3 +1,5 @@
+const PasswordReset = require('../models/password-reset.model');
+const { kirimEmailReset } = require('../config/mailer');
 const User = require('../models/user.model');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -151,6 +153,132 @@ exports.logout = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: 'Logout gagal. Silakan coba kembali.'
+        });
+    }
+};
+
+// FORGOT PASSWORD
+exports.forgotPassword = async (req, res) => {
+    try {
+        if (!process.env.FRONTEND_RESET_URL) {
+            return res.status(500).json({
+                success: false,
+                message: 'Reset password belum dikonfigurasi.'
+            });
+        }
+
+        const email = req.body.email.trim().toLowerCase();
+
+        // Mencari pengguna berdasarkan email
+        const user = await User.findByEmail(email);
+
+        // Tidak membocorkan status email
+        if (!user) {
+            return res.status(200).json({
+                success: true,
+                message: 'Jika email terdaftar, tautan reset password akan dikirim.'
+            });
+        }
+
+        // Menghapus token reset sebelumnya
+        await PasswordReset.deleteByUserId(user.id);
+
+        // Membuat token acak
+        const token = crypto.randomBytes(32).toString('hex');
+
+        // Mengubah token menjadi hash
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        // Masa berlaku 15 menit
+        const expiresAt = new Date(
+            Date.now() + 15 * 60 * 1000
+        ).toISOString();
+
+        // Menyimpan token ke Supabase
+        await PasswordReset.create({
+            user_id: user.id,
+            token_hash: tokenHash,
+            expires_at: expiresAt
+        });
+
+        // Membuat tautan reset
+        const linkReset =
+            `${process.env.FRONTEND_RESET_URL}?token=${token}`;
+
+        // Mengirim email
+        try {
+            await kirimEmailReset(user.email, linkReset);
+        } catch (emailError) {
+            await PasswordReset.deleteByUserId(user.id);
+            throw emailError;
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Jika email terdaftar, tautan reset password akan dikirim.'
+        });
+
+    } catch (error) {
+        console.error('Forgot password error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Terjadi kesalahan pada server.'
+        });
+    }
+};
+
+// RESET PASSWORD
+exports.resetPassword = async (req, res) => {
+    try {
+        const token = req.body.token.trim();
+        const password_baru = req.body.password_baru;
+
+        // Mengubah token menjadi hash
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        // Memeriksa token di database
+        const resetData =
+            await PasswordReset.findByTokenHash(tokenHash);
+
+        if (!resetData) {
+            return res.status(400).json({
+                success: false,
+                message: 'Token tidak valid atau sudah kedaluwarsa.'
+            });
+        }
+
+        // Hash password baru
+        const passwordHash = await bcrypt.hash(password_baru, 12);
+
+        // Memperbarui password di Supabase.
+        // Token dihapus juga kalau update gagal, supaya tidak bisa dipakai lagi.
+        try {
+            await User.updatePassword(
+                resetData.user_id,
+                passwordHash
+            );
+        } finally {
+            await PasswordReset.deleteById(resetData.id);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Password berhasil diperbarui. Silakan login kembali.'
+        });
+
+    } catch (error) {
+        console.error('Reset password error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Terjadi kesalahan pada server.'
         });
     }
 };
