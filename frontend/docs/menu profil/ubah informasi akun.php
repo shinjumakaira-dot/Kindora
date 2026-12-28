@@ -230,6 +230,11 @@ body {
                     <input type="email" name="email" id="inputEmail" required>
                 </div>
 
+                <div class="form-group">
+                    <label>Nomor HP</label>
+                    <input type="tel" name="nomor_hp" id="inputNomorHp" placeholder="Contoh: 081234567890">
+                </div>
+
                 <button type="submit" class="btn">
                     Simpan Perubahan
                 </button>
@@ -300,6 +305,7 @@ async function muatInfoAkun() {
         if (response.ok && result.success && result.data) {
             document.getElementById("inputNama").value = result.data.nama_lengkap || "";
             document.getElementById("inputEmail").value = result.data.email || "";
+            document.getElementById("inputNomorHp").value = result.data.nomor_telepon || "";
         } else {
             tampilPesan(pesanError(result), false);
         }
@@ -327,7 +333,7 @@ document.getElementById("formUbahInfo").addEventListener("submit", async functio
         const { response, result } = await apiFetch("/user", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nama_lengkap: nama, email: email })
+            body: JSON.stringify({ nama_lengkap: nama, email: email, nomor_telepon: document.getElementById("inputNomorHp").value.trim() })
         });
 
         if (!response.ok || !result.success) {

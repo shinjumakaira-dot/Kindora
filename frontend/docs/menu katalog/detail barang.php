@@ -663,6 +663,16 @@ body {
 
                     </div>
 
+                    <div class="donor-meta">
+
+                        <span>📱</span>
+
+                        <span id="teleponDonatur">
+                            -
+                        </span>
+
+                    </div>
+
 
                 </div>
 
@@ -825,6 +835,8 @@ async function muatDetail() {
                 barang.pemilik.nama_lengkap || "-";
             document.getElementById("emailDonatur").textContent =
                 barang.pemilik.email || "-";
+            document.getElementById("teleponDonatur").textContent =
+                barang.pemilik.nomor_telepon || "-";
         }
 
         const tombol = document.getElementById("tombolAjukan");

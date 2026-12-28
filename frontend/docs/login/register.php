@@ -250,6 +250,13 @@
                        placeholder="Email" autocomplete="email">
             </div>
 
+            <div class="input-group" id="phoneGroup">
+                <span class="input-icon">📱</span>
+
+                <input type="tel" id="nomorHp" name="nomor_hp"
+                       placeholder="Nomor HP (WhatsApp)" autocomplete="tel">
+            </div>
+
             <!-- PASSWORD -->
             <div class="input-group" id="passwordGroup">
                 <svg class="input-icon" viewBox="0 0 24 24"
@@ -427,7 +434,7 @@
             const response = await fetch(API_BASE + "/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nama_lengkap: namaValue, email: emailValue, password: passwordValue })
+                body: JSON.stringify({ nama_lengkap: namaValue, email: emailValue, nomor_telepon: document.getElementById("nomorHp").value.trim(), password: passwordValue })
             });
 
             const result = await response.json();

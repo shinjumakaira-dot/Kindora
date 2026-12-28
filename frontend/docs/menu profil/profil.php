@@ -410,6 +410,8 @@ body {
 
                 <p class="email" id="emailProfil"></p>
 
+                <p class="email" id="teleponProfil"></p>
+
             </div>
 
         </section>
@@ -574,6 +576,7 @@ async function apiFetch(path, options = {}) {
 async function muatProfil() {
     const namaEl = document.getElementById("namaProfil");
     const emailEl = document.getElementById("emailProfil");
+    const teleponEl = document.getElementById("teleponProfil");
 
     // Tampilkan data tersimpan dulu supaya tidak kosong
     try {
@@ -595,6 +598,7 @@ async function muatProfil() {
         if (response.ok && result.success && result.data) {
             namaEl.textContent = result.data.nama_lengkap || "";
             emailEl.textContent = result.data.email || "";
+            teleponEl.textContent = result.data.nomor_telepon || "";
         }
     } catch (error) { /* tetap tampilkan data tersimpan */ }
 }
