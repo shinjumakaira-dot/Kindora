@@ -41,6 +41,14 @@ router.put(
             .isLength({ max: 100 })
             .withMessage('Nama maksimal 100 karakter.'),
 
+body('nomor_telepon')
+            .optional({ values: 'falsy' })
+            .trim()
+            .isLength({ min: 9, max: 15 })
+            .withMessage('Nomor HP harus 9 sampai 15 karakter.')
+            .matches(/^[0-9+\- ]+$/)
+            .withMessage('Nomor HP hanya boleh angka, +, -, dan spasi.'),
+
         body('email')
             .optional()
             .trim()

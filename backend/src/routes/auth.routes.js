@@ -48,6 +48,14 @@ router.post(
             .withMessage('Format email tidak valid.')
             .normalizeEmail(),
 
+body('nomor_telepon')
+            .optional({ values: 'falsy' })
+            .trim()
+            .isLength({ min: 9, max: 15 })
+            .withMessage('Nomor HP harus 9 sampai 15 karakter.')
+            .matches(/^[0-9+\- ]+$/)
+            .withMessage('Nomor HP hanya boleh angka, +, -, dan spasi.'),
+
         body('password')
             .isString()
             .isLength({ min: 8 })

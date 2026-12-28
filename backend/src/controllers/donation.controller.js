@@ -112,7 +112,7 @@ exports.getDetail = async (req, res) => {
             data: {
                 ...detail,
                 pemilik: owner
-                    ? { id: owner.id, nama_lengkap: owner.nama_lengkap, email: owner.email }
+                    ? { id: owner.id, nama_lengkap: owner.nama_lengkap, email: owner.email, nomor_telepon: owner.nomor_telepon }
                     : null
             }
         });

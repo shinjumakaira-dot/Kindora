@@ -24,6 +24,7 @@ exports.register = async (req, res) => {
         const nama_lengkap = req.body.nama_lengkap.trim();
         const email = req.body.email.trim().toLowerCase();
         const password = req.body.password;
+        const nomor_telepon = (req.body.nomor_telepon || '').trim() || null;
 
         // Memeriksa email yang sudah digunakan
         const existingUser = await User.findByEmail(email);
@@ -42,6 +43,7 @@ exports.register = async (req, res) => {
         const user = await User.create({
             nama_lengkap,
             email,
+            nomor_telepon,
             password_hash
         });
 
