@@ -8,9 +8,10 @@ const User = {
             .insert({
                 nama_lengkap: data.nama_lengkap,
                 email: data.email,
+                nomor_telepon: data.nomor_telepon || null,
                 password_hash: data.password_hash,
             })
-            .select('id, nama_lengkap, email')
+            .select('id, nama_lengkap, email, nomor_telepon')
             .single();
 
         if (error) throw error;
@@ -35,7 +36,7 @@ const User = {
     async findById(id) {
         const { data, error } = await supabase
             .from('profil_pengguna')
-            .select('id, nama_lengkap, email')
+            .select('id, nama_lengkap, email, nomor_telepon')
             .eq('id', id)
             .maybeSingle();
 
@@ -50,7 +51,7 @@ const User = {
 
         const { data, error } = await supabase
             .from('profil_pengguna')
-            .select('id, nama_lengkap, email')
+            .select('id, nama_lengkap, email, nomor_telepon')
             .in('id', ids);
 
         if (error) throw error;
@@ -77,7 +78,7 @@ const User = {
             .from('profil_pengguna')
             .update(updates)
             .eq('id', id)
-            .select('id, nama_lengkap, email')
+            .select('id, nama_lengkap, email, nomor_telepon')
             .single();
 
         if (error) throw error;

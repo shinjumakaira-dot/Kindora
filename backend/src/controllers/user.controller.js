@@ -36,6 +36,10 @@ exports.updateProfile = async (req, res) => {
             updates.nama_lengkap = req.body.nama_lengkap.trim();
         }
 
+        if (req.body.nomor_telepon !== undefined) {
+            updates.nomor_telepon = req.body.nomor_telepon.trim() || null;
+        }
+
         if (req.body.email !== undefined) {
             const email = req.body.email.trim().toLowerCase();
 
